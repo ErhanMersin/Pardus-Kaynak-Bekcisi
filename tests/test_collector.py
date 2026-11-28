@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from pkb.collector import (  # noqa: E402
     PF_KTHREAD,
     Collector,
+    measure_self_usage,
     ParseError,
     parse_cpu_times,
     parse_loadavg,
@@ -331,6 +332,105 @@ def test_non_increasing_clock_gives_no_interval(fake):
     r = c.collect()  # saat ilerlemedi
     assert r.interval is None
     assert r.by_pid(1).cpu_percent == 0.0
+
+
+# --- örnekleme döngüsü ------------------------------------------------------
+
+
+class FakeStop:
+    """threading.Event yerine: wait() gerçek bekleme yerine sahte saati ilerletir."""
+
+    def __init__(self, clock, stop_after=None):
+        self.clock = clock
+        self.waits = []
+        self.stop_after = stop_after
+        self._set = False
+
+    def is_set(self):
+        return self._set
+
+    def set(self):
+        self._set = True
+
+    def wait(self, timeout):
+        self.waits.append(round(timeout, 6))
+        self.clock.t += timeout
+        if self.stop_after is not None and len(self.waits) >= self.stop_after:
+            self._set = True
+        return self._set
+
+
+def test_run_calls_callback_at_fixed_interval(fake):
+    clock = FakeClock(0.0)
+    c = make_collector(fake, clock)
+    fake.add(1)
+    stop = FakeStop(clock)
+    reports = []
+    n = c.run(2.0, reports.append, stop, max_iterations=3)
+    assert n == 3 and len(reports) == 3
+    assert stop.waits == [2.0, 2.0, 2.0]
+    assert [r.timestamp for r in reports] == [0.0, 2.0, 4.0]
+    assert reports[0].interval is None and reports[1].interval == pytest.approx(2.0)
+
+
+def test_run_skips_missed_ticks_when_slow(fake):
+    clock = FakeClock(0.0)
+    c = make_collector(fake, clock)
+    stop = FakeStop(clock)
+
+    def slow(_r):
+        clock.t += 2.5  # 1 s aralıkla 2.5 s süren tur
+
+    c.run(1.0, slow, stop, max_iterations=2)
+    # Tur 0'da başladı, 2.5'te bitti: 1 ve 2 kaçırıldı, 3'e kadar 0.5 s beklenir.
+    assert stop.waits[0] == pytest.approx(0.5)
+
+
+def test_run_stops_on_event(fake):
+    clock = FakeClock(0.0)
+    c = make_collector(fake, clock)
+    stop = FakeStop(clock, stop_after=2)
+    assert c.run(1.0, lambda r: None, stop) == 2
+
+
+def test_run_survives_errors(fake, caplog):
+    clock = FakeClock(0.0)
+    c = make_collector(fake, clock)
+    calls = []
+
+    def flaky(r):
+        calls.append(r)
+        if len(calls) == 1:
+            raise RuntimeError("kural motoru hatası")
+
+    (fake.root / "meminfo").unlink()
+    stop = FakeStop(clock)
+    # 1. tur: meminfo yok -> toplama hatası; sonra dosya geri gelir.
+    orig_wait = stop.wait
+
+    def wait(t):
+        fake.write("meminfo", MEMINFO)
+        return orig_wait(t)
+
+    stop.wait = wait
+    n = c.run(1.0, flaky, stop, max_iterations=3)
+    assert len(calls) == 2  # ilk tur toplama hatası, ikinci tur geri çağırma hatası
+    assert n == 1
+    assert "örnekleme turu başarısız" in caplog.text
+
+
+def test_run_rejects_bad_interval(fake):
+    with pytest.raises(ValueError):
+        make_collector(fake).run(0, lambda r: None, max_iterations=1)
+
+
+@pytest.mark.skipif(not os.path.exists("/proc/self/stat"), reason="Linux /proc gerekli")
+def test_measure_self_usage_smoke():
+    u = measure_self_usage(duration=0.2, interval=0.1)
+    assert u.iterations == 2
+    assert u.rss_bytes > 0
+    assert u.cpu_percent >= 0.0
+    assert u.avg_collect_ms > 0.0
 
 
 @pytest.mark.skipif(not os.path.exists("/proc/self/stat"), reason="Linux /proc gerekli")

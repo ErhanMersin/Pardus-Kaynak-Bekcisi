@@ -34,7 +34,9 @@ bölünmüş değer için ProcessStats.cpu_percent_normalized kullanılabilir.
 
 from __future__ import annotations
 
+import logging
 import os
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Iterable, List, Optional
@@ -59,7 +61,11 @@ __all__ = [
     "parse_loadavg",
     "parse_pressure",
     "parse_cpu_times",
+    "SelfUsage",
+    "measure_self_usage",
 ]
+
+log = logging.getLogger("pkb.collector")
 
 # /proc/[pid]/stat "flags" alanındaki çekirdek iş parçacığı bayrağı (include/linux/sched.h)
 PF_KTHREAD = 0x00200000
@@ -452,11 +458,22 @@ class Collector:
     # --- dosya okuma yardımcıları -----------------------------------------
 
     def _path(self, *parts: str) -> str:
-        return os.path.join(self.proc_root, *parts)
+        return self.proc_root + "/" + "/".join(parts)
 
     def _read(self, *parts: str) -> str:
-        with open(self._path(*parts), "r", encoding="utf-8", errors="replace") as f:
-            return f.read()
+        # open() yerine os.open/os.read: her turda yüzlerce küçük dosya
+        # okunduğu için metin katmanının maliyeti servis yüküne belirgin ekler.
+        fd = os.open(self._path(*parts), os.O_RDONLY | os.O_CLOEXEC)
+        try:
+            chunks = []
+            while True:
+                b = os.read(fd, 4096)
+                if not b:
+                    break
+                chunks.append(b)
+        finally:
+            os.close(fd)
+        return b"".join(chunks).decode("utf-8", "replace")
 
     def _list_pids(self) -> List[int]:
         try:
@@ -589,16 +606,169 @@ class Collector:
         """Önceki görüntüyü unutur (ör. uzun bir duraklamadan sonra)."""
         self._previous = None
 
+    # --- örnekleme döngüsü ---------------------------------------------------
 
-if __name__ == "__main__":  # Elle deneme: python3 -m pkb.collector
-    c = Collector()
-    c.collect()
-    time.sleep(1.0)
-    r = c.collect()
-    m = r.system.meminfo
-    print(
-        f"CPU %{r.system.cpu_percent or 0:.1f} | bellek %{m.used_percent:.1f} "
-        f"| yük {r.system.loadavg.load1:.2f} | PSI {'var' if r.system.psi_available else 'yok'}"
+    def run(
+        self,
+        interval: float,
+        on_report: Callable[[Report], None],
+        stop: Optional[threading.Event] = None,
+        max_iterations: Optional[int] = None,
+    ) -> int:
+        """Her ``interval`` saniyede bir collect() çağırıp sonucu ``on_report``'a verir.
+
+        - Zamanlama sabit adımlıdır: bir tur uzun sürerse sonraki tur kaymaz,
+          kaçırılan turlar atlanır (yük altında birikme olmaz).
+        - ``stop`` olayı set edildiğinde (ör. systemd SIGTERM gönderdiğinde)
+          bekleme hemen kesilir ve döngü biter.
+        - Toplama ya da geri çağırma sırasında oluşan hata günlüğe yazılır,
+          döngü devam eder; servis tek bir hatalı turda çökmez.
+
+        Döndürdüğü değer başarıyla tamamlanan tur sayısıdır.
+        """
+        if interval <= 0:
+            raise ValueError("interval pozitif olmalı")
+        stop = stop or threading.Event()
+        done = 0
+        iteration = 0
+        next_at = self.clock()
+        while not stop.is_set():
+            if max_iterations is not None and iteration >= max_iterations:
+                break
+            iteration += 1
+            try:
+                report = self.collect()
+                on_report(report)
+                done += 1
+            except Exception:  # noqa: BLE001 - servis döngüsü ayakta kalmalı
+                log.exception("örnekleme turu başarısız")
+            next_at += interval
+            now = self.clock()
+            if now > next_at:
+                # Geride kaldık: kaçırılan turları atla, bir sonraki ızgara noktasına hizala.
+                missed = int((now - next_at) // interval) + 1
+                next_at += missed * interval
+            if stop.wait(max(0.0, next_at - now)):
+                break
+        return done
+
+
+# ---------------------------------------------------------------------------
+# Servis yükü ölçümü (başarı ölçütü: boşta CPU < %1, bellek < 30 MB)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SelfUsage:
+    """Toplayıcı sürecinin kendi kaynak kullanımı (/proc/self üzerinden)."""
+
+    duration: float
+    iterations: int
+    cpu_percent: float  # ölçüm süresince ortalama
+    rss_bytes: int  # ölçüm sonundaki RSS
+    peak_rss_bytes: int  # /proc/self/status VmHWM
+    avg_collect_ms: float
+
+
+def _read_self(collector: Collector) -> tuple:
+    with open("/proc/self/stat", encoding="utf-8") as f:
+        st = parse_pid_stat(f.read())
+    with open("/proc/self/statm", encoding="utf-8") as f:
+        _, rss = parse_statm(f.read())
+    hwm = 0
+    try:
+        with open("/proc/self/status", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("VmHWM:"):
+                    hwm = int(line.split()[1]) * 1024
+                    break
+    except (OSError, ValueError, IndexError):
+        pass
+    return st.utime + st.stime, rss * collector.page_size, hwm
+
+
+def measure_self_usage(
+    duration: float = 30.0, interval: float = 1.0, collector: Optional[Collector] = None
+) -> SelfUsage:
+    """Toplayıcıyı ``duration`` saniye çalıştırıp kendi CPU ve bellek maliyetini ölçer."""
+    c = collector or Collector()
+    times: List[float] = []
+
+    def on_report(_r: Report) -> None:
+        pass
+
+    def timed_collect(orig=c.collect):
+        t0 = time.perf_counter()
+        r = orig()
+        times.append(time.perf_counter() - t0)
+        return r
+
+    c.collect = timed_collect  # type: ignore[method-assign]
+    ticks0, _, _ = _read_self(c)
+    t0 = time.monotonic()
+    n = c.run(interval, on_report, max_iterations=max(1, int(duration / interval)))
+    elapsed = time.monotonic() - t0
+    ticks1, rss, hwm = _read_self(c)
+    del c.collect
+    cpu = 100.0 * ((ticks1 - ticks0) / c.clk_tck) / elapsed if elapsed > 0 else 0.0
+    return SelfUsage(
+        duration=elapsed,
+        iterations=n,
+        cpu_percent=cpu,
+        rss_bytes=rss,
+        peak_rss_bytes=hwm,
+        avg_collect_ms=1000.0 * sum(times) / len(times) if times else 0.0,
     )
-    for p in r.top_by_cpu(5):
-        print(f"{p.pid:>7} {p.name:<16} %{p.cpu_percent:6.1f} {p.rss_bytes / 2**20:8.1f} MiB")
+
+
+def _main(argv: Optional[List[str]] = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(
+        prog="python3 -m pkb.collector", description="PKB toplayıcısını elle dener."
+    )
+    ap.add_argument("-i", "--interval", type=float, default=1.0, help="örnekleme aralığı (s)")
+    ap.add_argument("-n", "--count", type=int, default=2, help="tur sayısı (0 = sonsuz)")
+    ap.add_argument("-t", "--top", type=int, default=5, help="gösterilecek süreç sayısı")
+    ap.add_argument(
+        "--bench", type=float, metavar="SANİYE", help="toplayıcının kendi yükünü ölç ve çık"
+    )
+    args = ap.parse_args(argv)
+
+    if args.bench:
+        u = measure_self_usage(args.bench, args.interval)
+        print(
+            f"{u.iterations} tur / {u.duration:.1f} s | CPU %{u.cpu_percent:.2f} "
+            f"| RSS {u.rss_bytes / 2**20:.1f} MiB (tepe {u.peak_rss_bytes / 2**20:.1f} MiB) "
+            f"| tur başına {u.avg_collect_ms:.1f} ms"
+        )
+        ok = u.cpu_percent < 1.0 and max(u.rss_bytes, u.peak_rss_bytes) < 30 * 2**20
+        print("başarı ölçütü (CPU < %1, bellek < 30 MB):", "SAĞLANDI" if ok else "SAĞLANMADI")
+        return 0 if ok else 1
+
+    def show(r: Report) -> None:
+        if r.interval is None:
+            return  # ilk tur yalnızca referans
+        m = r.system.meminfo
+        print(
+            f"CPU %{r.system.cpu_percent or 0:.1f} | bellek %{m.used_percent:.1f} "
+            f"(kullanılabilir {m.available / 2**30:.2f} GiB) | yük {r.system.loadavg.load1:.2f} "
+            f"| PSI {'var' if r.system.psi_available else 'yok'}"
+        )
+        for p in r.top_by_cpu(args.top):
+            print(
+                f"{p.pid:>7} {p.name:<16} %{p.cpu_percent:6.1f} "
+                f"{p.rss_bytes / 2**20:8.1f} MiB"
+            )
+        print()
+
+    stop = threading.Event()
+    try:
+        Collector().run(args.interval, show, stop, max_iterations=args.count or None)
+    except KeyboardInterrupt:
+        stop.set()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())
