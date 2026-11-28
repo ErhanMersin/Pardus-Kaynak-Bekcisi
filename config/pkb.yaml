@@ -1,0 +1,36 @@
+# Pardus Kaynak Bekçisi (PKB) yapılandırma dosyası
+
+# Kaç saniyede bir ölçüm yapılacak
+interval_s: 2
+
+# Süreç başına CPU kuralı
+# Yüzde, top/htop'taki gibidir: %100 = bir çekirdeğin tamamı
+cpu:
+  threshold_percent: 90
+  duration_s: 15
+
+# Sistem geneli bellek kuralı
+# Kullanılabilir bellek bu değerin altında duration_s boyunca kalırsa uyarı verilir
+memory:
+  min_available_mb: 400
+  duration_s: 15
+
+# Aynı süreç için iki uyarı arasında geçmesi gereken en az süre
+cooldown_s: 60
+
+# Bu süreçler hiçbir zaman alarm vermez (adlar en fazla 15 karakter)
+whitelist:
+  - systemd
+  - Xorg
+  - xfwm4
+  - xfce4-panel
+  - xfdesktop
+  - lightdm
+  - pipewire
+  - pulseaudio
+
+# Ek işlev: öncelik düşürme (varsayılan kapalı)
+actions:
+  enabled: false
+  dry_run: true      # true iken yalnızca günlüğe yazar, gerçek değişiklik yapmaz
+  nice_value: 10     # 0 normal, 19 en düşük öncelik
