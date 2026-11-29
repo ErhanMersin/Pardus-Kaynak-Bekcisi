@@ -11,6 +11,7 @@ from pkb.collector import (  # noqa: E402
     PF_KTHREAD,
     Collector,
     measure_self_usage,
+    to_rules_snapshot,
     ParseError,
     parse_cpu_times,
     parse_loadavg,
@@ -440,3 +441,64 @@ def test_smoke_real_proc():
     r = c.collect()
     assert r.system.meminfo.total > 0
     assert r.by_pid(os.getpid()) is not None
+
+
+# --- rules.py arayüzü -------------------------------------------------------
+
+
+def test_to_rules_snapshot_format(fake):
+    clock = FakeClock(50.0)
+    c = make_collector(fake, clock)
+    fake.add(1234, comm="Web Content", utime=0, rss_pages=256)  # 1 MiB
+    first = to_rules_snapshot(c.collect())
+    assert first["processes"][1234]["cpu_percent"] == 0.0  # ilk tur
+
+    clock.t = 52.0
+    fake.add(1234, comm="Web Content", utime=200, rss_pages=256)
+    snap = to_rules_snapshot(c.collect())
+
+    assert set(snap) == {"time", "mem_available_mb", "processes"}
+    assert isinstance(snap["time"], float) and snap["time"] == 52.0
+    assert snap["mem_available_mb"] == 1000000 // 1024  # 1000000 kB -> 976 MiB
+    assert isinstance(snap["mem_available_mb"], int)
+    assert list(snap["processes"]) == [1234]
+    assert isinstance(next(iter(snap["processes"])), int)
+    info = snap["processes"][1234]
+    assert info == {"name": "Web Content", "cpu_percent": 100.0, "rss_mb": 1.0,
+                    "uid": os.getuid()}
+    assert isinstance(info["uid"], int) and isinstance(info["rss_mb"], float)
+
+
+def test_to_rules_snapshot_skips_unknown_uid(fake, monkeypatch):
+    fake.add(1)
+    fake.add(2)
+    c = make_collector(fake)
+    real_stat = os.stat
+
+    def fake_stat(path, *a, **kw):
+        if str(path).endswith("/2"):
+            raise PermissionError
+        return real_stat(path, *a, **kw)
+
+    monkeypatch.setattr(os, "stat", fake_stat)
+    snap = to_rules_snapshot(c.collect())
+    assert list(snap["processes"]) == [1]
+
+
+def test_to_rules_snapshot_works_with_rule_engine(fake):
+    rules = pytest.importorskip("pkb.rules")
+    config = pytest.importorskip("pkb.config")
+    import copy
+
+    cfg = copy.deepcopy(config.DEFAULTS)
+    cfg["cpu"]["threshold_percent"] = 50
+    cfg["cpu"]["duration_s"] = 2
+    engine = rules.RuleEngine(cfg)
+    clock = FakeClock(0.0)
+    c = make_collector(fake, clock)
+    alerts = []
+    for i in range(4):
+        clock.t = float(i)
+        fake.add(77, comm="stress-ng", utime=100 * i)  # her saniye 1 s CPU = %100
+        alerts += engine.evaluate(to_rules_snapshot(c.collect()))
+    assert [(a.kind, a.pid, a.name) for a in alerts] == [("cpu", 77, "stress-ng")]

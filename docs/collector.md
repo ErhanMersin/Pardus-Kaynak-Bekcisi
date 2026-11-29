@@ -11,7 +11,7 @@ Proje önerisindeki tanım: `/proc/[pid]/stat`, `/proc/[pid]/statm`, `/proc/memi
 | /proc ayrıştırıcıları | tamam | `parse_*` fonksiyonları |
 | Örnekleme döngüsü | tamam | `Collector.run()` |
 | CPU yüzdesi ve bellek hesabı | tamam | `Collector.compute()` |
-| Birim testleri | tamam (38 test) | `tests/test_collector.py` |
+| Birim testleri | tamam (41 test) | `tests/test_collector.py` |
 | Servis yükü ölçümü (başarı ölçütü) | tamam | `python3 -m pkb.collector --bench 60` |
 
 ## 2. /proc formatları (araştırma notu)
@@ -117,6 +117,30 @@ Collector().run(interval=1.0, on_report=kurallari_isle, stop=stop)
 `SystemStats`: `cpu_count`, `cpu_percent` (ilk turda None), `meminfo` (`total`, `available`, `available_percent`, `used`, `used_percent`, `swap_total`, `swap_used`, `swap_used_percent`), `loadavg` (`load1`, `load5`, `load15`, `running`, `total`), `pressure` (`{"cpu"|"memory"|"io": Pressure(some, full)}`), `psi_available`.
 
 "Sistem süreci mi?" sorusu için `uid` (0 = root, 1000 altı = sistem hesabı) ve `is_kernel_thread` alanları sağlanır. Kararı kural motoru verir.
+
+### rules.py ile bağlantı: `to_rules_snapshot(report)`
+
+`pkb.rules.RuleEngine.evaluate()` sözlük biçiminde bir snapshot bekler. `to_rules_snapshot()` bir `Report`'u bu biçime çevirir:
+
+```python
+snapshot = {
+    "time": float,              # time.monotonic()
+    "mem_available_mb": int,    # MemAvailable / (1024*1024), aşağı yuvarlanmış
+    "processes": {pid: {"name": str, "cpu_percent": float, "rss_mb": float, "uid": int}},
+}
+```
+
+- Anahtarlar `int` PID'dir. `name`, stat'taki comm alanıdır (parantezsiz, en fazla 15 karakter).
+- `cpu_percent` top ölçeğindedir. İlk turda karşılaştırma yapılamadığından 0.0'dır.
+- MB burada MiB (1024×1024 bayt) anlamındadır; `free -m` ile aynı birim.
+- `uid`'i okunamayan süreçler (`None`) snapshot'a alınmaz. Çekirdek iş parçacıkları zaten varsayılan olarak hariçtir.
+
+main.py'de kullanım:
+
+```python
+engine = RuleEngine(cfg)
+Collector().run(cfg["interval_s"], lambda r: handle(engine.evaluate(to_rules_snapshot(r))), stop)
+```
 
 ## 5. Örnekleme döngüsü
 

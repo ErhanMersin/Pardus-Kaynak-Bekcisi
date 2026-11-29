@@ -62,6 +62,7 @@ __all__ = [
     "parse_pressure",
     "parse_cpu_times",
     "SelfUsage",
+    "to_rules_snapshot",
     "measure_self_usage",
 ]
 
@@ -251,6 +252,41 @@ class Report:
             if p.pid == pid:
                 return p
         return None
+
+
+MIB = 1024 * 1024
+
+
+def to_rules_snapshot(report: Report) -> dict:
+    """Report'u pkb.rules.RuleEngine.evaluate()'in beklediği sözlüğe çevirir.
+
+    {
+        "time": float,              # time.monotonic() (Report.timestamp)
+        "mem_available_mb": int,    # MemAvailable, MiB (1024*1024), aşağı yuvarlanır
+        "processes": {
+            pid (int): {"name": str, "cpu_percent": float, "rss_mb": float, "uid": int},
+        },
+    }
+
+    - name: /proc/[pid]/stat comm alanı (parantezsiz; çekirdek en fazla 15 karakter tutar).
+    - cpu_percent: top ölçeği (%100 = bir çekirdek); ilk turda 0.0.
+    - uid okunamayan (None) süreçler atlanır, çünkü kural motoru int bekler.
+    """
+    processes = {}
+    for p in report.processes:
+        if p.uid is None:
+            continue
+        processes[int(p.pid)] = {
+            "name": p.name,
+            "cpu_percent": float(p.cpu_percent),
+            "rss_mb": p.rss_bytes / MIB,
+            "uid": int(p.uid),
+        }
+    return {
+        "time": float(report.timestamp),
+        "mem_available_mb": int(report.system.meminfo.available // MIB),
+        "processes": processes,
+    }
 
 
 # ---------------------------------------------------------------------------
