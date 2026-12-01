@@ -14,3 +14,6 @@ Paketi derleme, kurma, çalıştırma ve kaldırma adımları: [docs/kurulum.md]
 
 ## Testler ve ölçümler
 Birim testleri: `python3 -m pytest -q tests`. Pardus üzerindeki ölçüm betikleri: [scripts/README.md](scripts/README.md), sonuçlar: [docs/test-sonuclari.md](docs/test-sonuclari.md)
+
+- Test raporu: [docs/test-raporu.md](docs/test-raporu.md)
+- Servis, paketleme ve test kısmının açıklaması (Erhan): [docs/servis-paketleme-test.md](docs/servis-paketleme-test.md)
