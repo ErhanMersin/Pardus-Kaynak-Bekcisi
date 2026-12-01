@@ -143,3 +143,16 @@ Bu dosyayı `python3 scripts/ozet.py` üretir; elle değiştirmeyin. Testlerin n
 - Ortam: Pardus GNU/Linux 25 (yirmibes), çekirdek 6.12.118+deb13-amd64, 4 işlemci, 3921 MB RAM, sanallaştırma: oracle, Python 3.13.5, pkb paketi 0.1.1, stress-ng, version 0.19.02 (gcc 14.2.0, x86_64 Linux 6.12.118+deb13-amd64)
 - Ayarlar: ölçüm aralığı 2 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; cooldown 60 sn
 - Ham veri: `sonuclar/oncelik_etkisi_20261201-184031.csv`
+
+### 2026-12-01 18:45:41
+
+| Kontrol | Hedef | Ölçülen | Durum |
+|---|---|---|---|
+| Öncelik etkisi (ayrı oturum) | ölçülebilir iyileşme (düşük öncelikteki en uzun süre, normaldeki en kısadan az) | ortanca 10.58 → 7.29 sn (değişim %-31); yüksüz 4.45 sn | SAĞLANDI |
+
+- Normal öncelik: en düşük 9.35, ortanca 10.58, en yüksek 11.51 sn. Düşük öncelik (nice 10): en düşük 7.05, ortanca 7.29, en yüksek 7.52 sn.
+- Arka plan yükü: 4 stress-ng işçisi, ayrı oturum. Autogroup: açık.
+- Öncelik, kurulu paketteki pkb.actions.apply() ile düşürüldü; servisin uyarıdan eyleme kadar bütün akışı bu testte ölçülmez.
+- Ortam: Pardus GNU/Linux 25 (yirmibes), çekirdek 6.12.118+deb13-amd64, 4 işlemci, 3921 MB RAM, sanallaştırma: oracle, Python 3.13.5, pkb paketi 0.1.1, stress-ng, version 0.19.02 (gcc 14.2.0, x86_64 Linux 6.12.118+deb13-amd64)
+- Ayarlar: ölçüm aralığı 2 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; cooldown 60 sn
+- Ham veri: `sonuclar/oncelik_etkisi_20261201-184541.csv`

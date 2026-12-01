@@ -9,8 +9,8 @@ Referans iş, sabit miktarda hesap yapan tek iş parçacıklı bir işlemdir
 Servisin ayarını değiştirmemek için pkb.actions.apply() doğrudan çağrılır. Yani
 eylemin etkisi ölçülür; uyarıdan eyleme kadar bütün akış ayrıca gösterilmelidir.
 
-Linux'ta autogroup açıksa nice, yalnızca aynı oturumdaki süreçler arasında
-etkilidir. Varsayılan olarak yük ve referans iş aynı oturumda çalışır;
+Linux'ta autogroup nice'ın oturumlar arasındaki etkisini değiştirebilir; sonuç
+cgroup düzenine de bağlıdır. Varsayılan olarak yük ve referans iş aynı oturumda çalışır;
 --ayri-oturum ile yük ayrı bir oturumda başlatılır.
 
 Çalıştırma: python3 scripts/oncelik_etkisi.py [--tekrar 5] [--ayri-oturum]

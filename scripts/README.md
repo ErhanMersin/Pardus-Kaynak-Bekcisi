@@ -27,7 +27,7 @@ Seçenekleri görmek için: `python3 scripts/cpu_tespit.py --help` (diğer ölç
 
 - **Servis yükü:** Test sırasında bilgisayarı kullanmayın. Sistem geneli CPU ortalaması %10 veya üzerindeyse sonuç geçersiz sayılır.
 - **Bellek:** Kullanılabilir belleği gerçek eşiğin yaklaşık 100 MB altına indirir. Açık işlerinizi kaydedin ve büyük programları kapatın. Kullanılabilir bellek 150 MB'ın altına inerse betik yükü durdurur. Bu bir güvenlik önlemidir, sistemin yavaşlamayacağını garanti etmez.
-- **Öncelik etkisi:** Autogroup açıksa `nice` yalnızca aynı oturumdaki süreçler arasında etkilidir. Farklı oturumlardaki etkiyi ölçmek için `--ayri-oturum` ile ikinci kez çalıştırın.
+- **Öncelik etkisi:** Autogroup, `nice` değerinin oturumlar arasındaki etkisini değiştirebilir; bu, sistemin cgroup düzenine de bağlıdır. Bu yüzden testi hem normal hem de `--ayri-oturum` ile çalıştırın. İki çalıştırma farklı zamanlarda yapıldığı için sürelerini birbiriyle değil, her birini kendi içinde karşılaştırın.
 - **Yanlış alarm:** Tarayıcı, ofis ve terminali normal kullanın. stress-ng gibi yük programları çalıştırmayın. Test 30 dakikadan önce biterse sonuç geçersiz sayılır.
 
 ## Ölçüm yöntemi
