@@ -1,7 +1,8 @@
 # Pardus Kaynak Bekçisi (PKB) yapılandırma dosyası
 
 # Kaç saniyede bir ölçüm yapılacak
-interval_s: 2
+# CPU tespit gecikmesi en fazla duration_s + interval_s olur (ör. 15 + 1 = 16 sn)
+interval_s: 1
 
 # Süreç başına CPU kuralı
 # Yüzde, top/htop'taki gibidir: %100 = bir çekirdeğin tamamı

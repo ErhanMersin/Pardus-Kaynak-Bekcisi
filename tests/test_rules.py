@@ -48,9 +48,10 @@ def test_cpu_alarm_only_after_duration(engine):
 def test_cpu_dip_resets_counter(engine):
     assert alert_times(engine, range(0, 12, 2), HOT) == []
     engine.evaluate(snap(12, {100: ("stress", 50.0)}))  # eşiğin altına indi
-    assert alert_times(engine, range(14, 30, 2), HOT) == []  # 14+15=29'a kadar yok
-    [alert] = engine.evaluate(snap(30, HOT))
-    assert alert.since == 14.0
+    # 14'teki ölçüm (12, 14] aralığının ortalaması: sayaç 12'den başlar, 12+15=27.
+    assert alert_times(engine, range(14, 28, 2), HOT) == []
+    [alert] = engine.evaluate(snap(28, HOT))
+    assert alert.since == 12.0
 
 
 def test_cpu_exactly_at_threshold_does_not_alarm(engine):
@@ -83,17 +84,52 @@ def test_cpu_pid_reuse_starts_fresh(engine):
     alert_times(engine, range(0, 12, 2), HOT)
     # Aynı PID artık başka bir süreç: eski sayaç devralınmamalı.
     reused = {100: ("make", 95.0)}
-    assert alert_times(engine, range(12, 28, 2), reused) == []
-    [alert] = engine.evaluate(snap(28, reused))
-    assert (alert.name, alert.since) == ("make", 12.0)
+    # Yeni süreç (10, 12] aralığında görüldü: sayacı 10'dan başlar, eskisinden (0) değil.
+    assert alert_times(engine, range(12, 26, 2), reused) == []
+    [alert] = engine.evaluate(snap(26, reused))
+    assert (alert.name, alert.since) == ("make", 10.0)
 
 
 def test_cpu_dead_process_is_forgotten(engine):
     assert alert_times(engine, range(0, 18, 2), HOT) == [16.0]
     engine.evaluate(snap(18))  # süreç kapandı
     assert engine._cpu_since == {} and engine._cpu_last_alert == {}
-    # Aynı PID ve adla yeniden başlarsa sıfırdan sayılır, eski cooldown işlemez.
-    assert alert_times(engine, range(20, 38, 2), HOT) == [36.0]
+    # Aynı PID ve adla yeniden başlarsa sıfırdan sayılır (sayaç 18'den), eski cooldown işlemez.
+    assert alert_times(engine, range(20, 38, 2), HOT) == [34.0]
+
+
+def test_cpu_counter_starts_at_window_start(engine):
+    # Erhan'ın ölçüm senaryosu, 1 sn aralıkla: yük 0.5 sn'de başlıyor.
+    engine.evaluate(snap(0, {100: ("stress", 0.0)}))
+    engine.evaluate(snap(1, {100: ("stress", 50.0)}))  # (0, 1] yarısı yüklü: eşik altı
+    # (1, 2] tamamen yüklü: yük en geç 1. saniyeden beri var, sayaç 1'den başlar.
+    assert alert_times(engine, range(2, 16), HOT) == []
+    [alert] = engine.evaluate(snap(16, HOT))
+    assert alert.since == 1.0
+    # Gecikme: 16 - 0.5 = 15.5 sn; hedef duration_s + 2 = 17 sn.
+    assert alert.time - 0.5 <= 15 + 2
+
+
+def test_timer_jitter_does_not_delay_alarm(engine):
+    # Gerçek ölçümde görülen durum: zaman damgaları milisaniyenin altında
+    # sapıyor, 15 sn olması gereken fark 14.9998 çıkıyor.
+    engine.evaluate(snap(0.50053, {100: ("stress", 0.0)}))
+    assert alert_times(engine, [k + 0.5001 for k in range(1, 15)], HOT) == []
+    [alert] = engine.evaluate(snap(15.50033, HOT))  # 15.50033 - 0.50053 = 14.9998
+    assert alert.since == 0.50053
+
+
+def test_timer_jitter_does_not_delay_cooldown(engine):
+    assert alert_times(engine, range(0, 18, 2), HOT) == [16.0]
+    # Cooldown 60 sn: 75.9998'de (16'dan 59.9998 sn sonra) tekrar alarm verilmeli.
+    assert alert_times(engine, [74.0, 75.9998], HOT) == [75.9998]
+
+
+def test_tolerance_never_fires_a_tick_early(engine):
+    # Bir tur (1 sn) erken veya toleransın (0.1 sn) dışında kalan fark: alarm yok.
+    engine.evaluate(snap(0, HOT))
+    assert engine.evaluate(snap(14.0, HOT)) == []
+    assert engine.evaluate(snap(14.85, HOT)) == []
 
 
 # --- Bellek ---

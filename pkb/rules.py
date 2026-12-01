@@ -10,6 +10,18 @@ dolmadan tekrar alarm verilmez.
 
 from dataclasses import dataclass
 
+# Ölçümler sabit aralıkla planlanır ama işletim sistemi süreci her turda
+# birkaç milisaniye farklı geç uyandırır. Bu yüzden tam 15 sn olması gereken
+# fark 14.9998 çıkabilir ve alarm bir tur kayar. Süre karşılaştırmalarında bu
+# kadar tolerans tanınır; ölçüm aralığından çok küçük olduğu için alarm hiçbir
+# zaman bir tur erken gelmez.
+_TIME_TOLERANCE_S = 0.1
+
+
+def _elapsed(start, now, duration):
+    """start'tan bu yana en az duration saniye geçti mi? (zamanlayıcı toleransıyla)"""
+    return now - start >= duration - _TIME_TOLERANCE_S
+
 
 @dataclass(frozen=True)
 class Alert:
@@ -44,10 +56,19 @@ class RuleEngine:
         self._mem_since = None       # bellek eşiğin altına ne zaman indi
         self._mem_last_alert = None  # son bellek alarmı zamanı
 
+        self._prev_time = None  # bir önceki snapshot'ın zamanı
+
     def evaluate(self, snapshot):
         """Bir snapshot'ı değerlendirir, bu ölçümde oluşan alarmları döndürür."""
         now = snapshot["time"]
-        alerts = self._check_cpu(now, snapshot["processes"])
+        # cpu_percent, önceki snapshot'tan bu yana geçen aralığın ortalamasıdır.
+        # Ortalama eşiği aşıyorsa yük o aralığın başından beri vardır; bu yüzden
+        # CPU sayacı "now" yerine aralığın başından başlatılır. İlk snapshot'ta
+        # önceki zaman yoktur (toplayıcı ilk turda zaten 0.0 verir).
+        window_start = self._prev_time if self._prev_time is not None else now
+        self._prev_time = now
+
+        alerts = self._check_cpu(now, window_start, snapshot["processes"])
         mem_alert = self._check_memory(
             now, snapshot["mem_available_mb"], snapshot["processes"]
         )
@@ -56,9 +77,9 @@ class RuleEngine:
         return alerts
 
     def _cooldown_over(self, last_alert, now):
-        return last_alert is None or now - last_alert >= self._cooldown
+        return last_alert is None or _elapsed(last_alert, now, self._cooldown)
 
-    def _check_cpu(self, now, processes):
+    def _check_cpu(self, now, window_start, processes):
         alerts = []
         seen = set()
         for pid, info in processes.items():
@@ -74,9 +95,9 @@ class RuleEngine:
                 self._cpu_since.pop(key, None)
                 continue
 
-            # setdefault: kayıt yoksa şimdiki zamanı yazar, varsa eskisini döndürür.
-            since = self._cpu_since.setdefault(key, now)
-            if now - since >= self._cpu_duration and self._cooldown_over(
+            # setdefault: kayıt yoksa aralığın başını yazar, varsa eskisini döndürür.
+            since = self._cpu_since.setdefault(key, window_start)
+            if _elapsed(since, now, self._cpu_duration) and self._cooldown_over(
                 self._cpu_last_alert.get(key), now
             ):
                 self._cpu_last_alert[key] = now
@@ -100,7 +121,7 @@ class RuleEngine:
 
         if self._mem_since is None:
             self._mem_since = now
-        if now - self._mem_since >= self._mem_duration and self._cooldown_over(
+        if _elapsed(self._mem_since, now, self._mem_duration) and self._cooldown_over(
             self._mem_last_alert, now
         ):
             self._mem_last_alert = now
