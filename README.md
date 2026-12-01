@@ -11,3 +11,6 @@ BIL461 İşletim Sistemleri projesi.
 
 ## Kurulum
 Paketi derleme, kurma, çalıştırma ve kaldırma adımları: [docs/kurulum.md](docs/kurulum.md)
+
+## Testler ve ölçümler
+Birim testleri: `python3 -m pytest -q tests`. Pardus üzerindeki ölçüm betikleri: [scripts/README.md](scripts/README.md)

@@ -6,7 +6,7 @@ Denenen ortam: Pardus 25.2 XFCE (amd64), VirtualBox sanal makinesi.
 
 ## 1. Paketi derleme
 
-Elinizde `pkb_0.1.0_all.deb` varsa 2. bölüme geçin.
+Elinizde `pkb_0.1.1_all.deb` varsa 2. bölüme geçin.
 
 ```bash
 sudo apt update
@@ -19,14 +19,14 @@ dpkg-buildpackage -us -uc -b
 - `-us -uc`: paketi imzalamaz.
 - `-b`: yalnızca kurulabilir (ikili) paketi üretir.
 
-Paket, proje klasörünün bir üst klasöründe oluşur: `../pkb_0.1.0_all.deb`
+Paket, proje klasörünün bir üst klasöründe oluşur: `../pkb_0.1.1_all.deb`
 
 ## 2. Kurulum
 
 Paketin bulunduğu klasörde:
 
 ```bash
-sudo apt install ./pkb_0.1.0_all.deb
+sudo apt install ./pkb_0.1.1_all.deb
 ```
 
 Baştaki `./` gereklidir; apt böylece paketi depoda aramak yerine bu dosyayı kurar. Eksik bağımlılıkları (`python3-yaml`, `libnotify-bin` vb.) apt kurar.
@@ -92,12 +92,12 @@ Değişiklikler servis yeniden başlatılınca geçerli olur. Çıktı `active` 
 | `memory.min_available_mb` | 400 | Sistemdeki kullanılabilir bellek eşiği (MB) |
 | `memory.duration_s` | 15 | Belleğin kaç saniye boyunca eşiğin altında kalması gerektiği |
 | `cooldown_s` | 60 | Aynı süreç için iki CPU uyarısı veya iki bellek uyarısı arasındaki en kısa süre (saniye) |
-| `whitelist` | Masaüstü ve sistem süreçleri | CPU uyarısı vermeyecek süreçlerin adları |
+| `whitelist` | Masaüstü ve sistem süreçleri | CPU uyarısı vermeyecek, bellek uyarısında gösterilmeyecek süreçlerin adları |
 | `actions.enabled` | false | Öncelik düşürmeyi açar |
 | `actions.dry_run` | true | Deneme modu: yalnızca günlüğe yazar, önceliği değiştirmez |
 | `actions.nice_value` | 10 | Uygulanacak nice değeri (0–19, büyük değer = düşük öncelik) |
 
-**Beyaz liste:** Adlar en fazla 15 karakter olabilir. Süreç adlarını görmek için: `ps -eo pid,comm`. Bellek uyarısı tek bir sürece değil sistem geneline bakar, bu yüzden beyaz listeden etkilenmez.
+**Beyaz liste:** Adlar en fazla 15 karakter olabilir. Süreç adlarını görmek için: `ps -eo pid,comm`. Listedeki süreçler CPU uyarısı vermez ve bellek uyarısında "en çok kullanan" olarak gösterilmez. Bellek uyarısı sistem geneline baktığı için bellek azalınca yine de gelir.
 
 **Öncelik düşürme:** Yalnızca CPU uyarısı veren süreçlere uygulanır. Önce `enabled: true` ve `dry_run: true` ile deneyip günlüğü inceleyin. Gerçekten uygulamak için `dry_run: false` yapın. Servis yalnızca kendi kullanıcısının süreçlerini değiştirebilir. Öncelik kendiliğinden eski değerine dönmez; normal kullanıcı da genelde geri yükseltemez, süreci yeniden başlatmak gerekir.
 
