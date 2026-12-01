@@ -1,0 +1,18 @@
+{
+  "servis_yuku_20261201-180046": [
+    "Ölçülen kod 0.1.1 değil 0.1.0'dır: 0.1.1 kurulduktan sonra servis yeniden başlatılmamıştı. Ortam satırındaki sürüm yalnızca kurulu paketi gösterir."
+  ],
+  "cpu_tespit_20261201-180527": [
+    "Ölçülen kod 0.1.1 değil 0.1.0'dır: 0.1.1 kurulduktan sonra servis yeniden başlatılmamıştı. Ortam satırındaki sürüm yalnızca kurulu paketi gösterir. CPU kuralı iki sürümde aynıdır.",
+    "9. denemede PKB sayacı 33 sn'dir; sayacın sıfırlanması bunu açıklamaz. Betiğin örnekleri bu denemenin 19,8. saniyesinden sonra seyrekleşti. VirtualBox günlüğünde yaklaşık aynı anda (18:04:42) 60 sn'lik zaman farkını kapatmaktan vazgeçme kaydı, 18:04:49'da da Pardus'tan 4 sn sinyal alınamadığı kaydı var. PKB günlüğünde hata yok. Neden büyük olasılıkla sanal makinenin zamanlamasıdır, ama bu kesin kanıt değildir."
+  ],
+  "beyaz_liste_20261201-180622": [
+    "Ölçülen kod 0.1.1 değil 0.1.0'dır: 0.1.1 kurulduktan sonra servis yeniden başlatılmamıştı. Ortam satırındaki sürüm yalnızca kurulu paketi gösterir."
+  ],
+  "bellek_tespit_20261201-180953": [
+    "Ölçülen kod 0.1.1 değil 0.1.0'dır: 0.1.1 kurulduktan sonra servis yeniden başlatılmamıştı. Ortam satırındaki sürüm yalnızca kurulu paketi gösterir. 0.1.0'ın bellek uyarısında süreç bilgisi yoktur; süreç kontrolleri bu yüzden sağlanmadı."
+  ],
+  "cpu_tespit_20261201-183159": [
+    "1. denemede yükün başından 36,5 sn geçti, PKB sayacı ise 15 sn'dir. Aynı denemede işçinin CPU kullanımı eşiğin altına indi; bu, sayacın sıfırlanmış olmasıyla uyumludur ama kesin kanıt değildir. Test sırasında VirtualBox günlüğünde Pardus'tan 4 sn sinyal alınamadığı (18:29:30) ve 60 sn'lik zaman farkını kapatmaktan vazgeçildiği (18:30:24) kayıtları var. Bu kayıtlar 1. denemeyle eşleştirilemedi."
+  ]
+}

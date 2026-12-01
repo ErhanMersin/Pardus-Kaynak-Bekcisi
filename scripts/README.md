@@ -41,6 +41,6 @@ Seçenekleri görmek için: `python3 scripts/cpu_tespit.py --help` (diğer ölç
 
 ## Sonuçlar
 
-Her çalıştırma `sonuclar/` klasörüne bir JSON özeti ve ham verileri içeren CSV dosyaları yazar. Yanlış alarm testinde uyarı gelmezse CSV oluşmaz. `ozet.py` geçersiz olanlar dahil bütün çalıştırmaları tabloya ekler; beğenilmeyen sonuçları silmeyin.
+Her çalıştırma `sonuclar/` klasörüne bir JSON özeti ve ham verileri içeren CSV dosyaları yazar. Yanlış alarm testinde uyarı gelmezse CSV oluşmaz. `ozet.py` geçersiz olanlar dahil bütün çalıştırmaları tabloya ekler; beğenilmeyen sonuçları silmeyin. Bir sonuç hakkında sonradan öğrenilenler, ham dosyalar değiştirilmeden `duzeltmeler.json` dosyasına yazılır ve tabloda sonucun üstünde gösterilir.
 
 Dosyalara kullanıcı veya bilgisayar adı yazılmaz. Yanlış alarm sonuçlarında uyarıya neden olan programların adları bulunur; paylaşmadan önce kontrol edin.

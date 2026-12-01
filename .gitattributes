@@ -5,3 +5,6 @@
 debian/** text eol=lf
 systemd/** text eol=lf
 scripts/** text eol=lf
+
+# Ham test sonuçları olduğu gibi saklansın
+sonuclar/** -text

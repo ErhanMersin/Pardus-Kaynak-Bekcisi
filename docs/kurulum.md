@@ -64,7 +64,7 @@ sudo apt install stress-ng
 stress-ng --cpu 1 --timeout 60s
 ```
 
-Varsayılan ayarlarla, CPU kullanımı 15 saniye boyunca %90'ın üzerinde kalınca "PKB: Yüksek CPU" bildirimi görünür. PKB süreyi eşiğin aşıldığını gördüğü ilk ölçümden başlatır, bu yüzden yükün başından itibaren geçen süre daha uzundur. Geliştirme sırasındaki elle yapılan denemelerde bu süre yaklaşık 17–26 saniye oldu.
+Varsayılan ayarlarla, CPU kullanımı 15 saniye boyunca %90'ın üzerinde kalınca "PKB: Yüksek CPU" bildirimi görünür. PKB süreyi eşiğin aşıldığını gördüğü ilk ölçümden başlatır, bu yüzden yükün başından itibaren geçen süre daha uzundur. Pardus sanal makinesindeki 20 betikli denemenin 18'inde bu süre 18–20,5 saniye, ikisinde yaklaşık 37 saniye oldu. Elle yapılan bir denemede de 24–26 saniye ölçüldü.
 
 ## 5. Günlüğü görüntüleme
 

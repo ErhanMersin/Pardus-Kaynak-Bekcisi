@@ -105,8 +105,9 @@ def test_rapor_lists_every_run_including_invalid():
 
     metin = ozet.rapor([
         ozet_kaydi("2026-12-02T10:00:00", ortak.SAGLANDI),
-        ozet_kaydi("2026-12-01T10:00:00", ortak.GECERSIZ),
+        {**ozet_kaydi("2026-12-01T10:00:00", ortak.GECERSIZ), "duzeltmeler": ["eski kod"]},
     ])
+    assert metin.count("> **Sonradan eklenen not:** eski kod") == 1
     assert metin.index("2026-12-01 10:00:00") < metin.index("2026-12-02 10:00:00")
     assert ortak.GECERSIZ in metin and ortak.SAGLANDI in metin
     assert "a\\|b" in metin  # tablo sütunları bozulmamalı

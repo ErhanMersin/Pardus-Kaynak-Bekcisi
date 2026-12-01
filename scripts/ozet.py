@@ -1,7 +1,9 @@
 """sonuclar/ klasöründeki test özetlerinden docs/test-sonuclari.md dosyasını üretir.
 
 Yalnızca iyi sonuçlar seçilmesin diye her testin bütün çalıştırmaları, geçersiz
-olanlar dahil, tarih sırasıyla listelenir.
+olanlar dahil, tarih sırasıyla listelenir. Sonradan anlaşılan durumlar ham
+verileri değiştirmeden scripts/duzeltmeler.json'a yazılır ve sonucun üstünde
+gösterilir.
 
 Çalıştırma: python3 scripts/ozet.py
 """
@@ -12,6 +14,7 @@ from pathlib import Path
 import ortak
 
 CIKTI = Path(__file__).resolve().parent.parent / "docs" / "test-sonuclari.md"
+DUZELTMELER = Path(__file__).resolve().parent / "duzeltmeler.json"
 
 BASLIKLAR = {
     "cpu_tespit": "CPU tespiti",
@@ -66,6 +69,10 @@ def rapor(ozetler):
                 "",
                 f"### {o['tarih'].replace('T', ' ')}",
                 "",
+            ]
+            for d in o.get("duzeltmeler", ()):
+                satirlar += [f"> **Sonradan eklenen not:** {d}", ""]
+            satirlar += [
                 "| Kontrol | Hedef | Ölçülen | Durum |",
                 "|---|---|---|---|",
             ]
@@ -87,7 +94,14 @@ def main():
     dosyalar = sorted(ortak.SONUC_DIZINI.glob("*.json"))
     if not dosyalar:
         ortak.hata(f"{ortak.SONUC_DIZINI} içinde sonuç yok. Önce testleri çalıştırın.")
-    ozetler = [json.loads(d.read_text(encoding="utf-8")) for d in dosyalar]
+    duzeltmeler = json.loads(DUZELTMELER.read_text(encoding="utf-8"))
+    ozetler = []
+    for d in dosyalar:
+        ozet = json.loads(d.read_text(encoding="utf-8"))
+        ozet["duzeltmeler"] = duzeltmeler.pop(d.stem, [])
+        ozetler.append(ozet)
+    if duzeltmeler:
+        ortak.hata(f"duzeltmeler.json'daki sonuçlar bulunamadı: {', '.join(duzeltmeler)}")
     CIKTI.write_text(rapor(ozetler), encoding="utf-8")
     print(f"{len(ozetler)} sonuç yazıldı: {CIKTI}")
 
