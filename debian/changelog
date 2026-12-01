@@ -1,0 +1,11 @@
+pkb (0.1.1) unstable; urgency=medium
+
+  * Bellek uyarısında en çok bellek kullanan süreç de gösterilir.
+
+ -- PKB Proje Ekibi <pkb@example.invalid>  Tue, 01 Dec 2026 16:58:25 +0300
+
+pkb (0.1.0) unstable; urgency=medium
+
+  * İlk paket: PKB kodu, yapılandırma dosyası ve systemd kullanıcı servisi.
+
+ -- PKB Proje Ekibi <pkb@example.invalid>  Tue, 01 Dec 2026 16:37:52 +0300

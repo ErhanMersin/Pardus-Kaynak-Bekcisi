@@ -1,0 +1,20 @@
+Source: pkb
+Section: utils
+Priority: optional
+Maintainer: PKB Proje Ekibi <pkb@example.invalid>
+Build-Depends: debhelper-compat (= 13), dh-sequence-python3, python3
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/ErhanMersin/Pardus-Kaynak-Bekcisi
+
+Package: pkb
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}, python3 (>= 3.10), python3-yaml, libnotify-bin
+Description: Pardus Kaynak Bekçisi - CPU ve bellek uyarı servisi
+ Süreçlerin CPU kullanımını ve sistemdeki kullanılabilir belleği /proc
+ üzerinden izler. Bir eşik belirlenen süre boyunca aşılırsa masaüstü
+ bildirimi gönderir ve journald günlüğüne yazar.
+ .
+ systemd kullanıcı servisi olarak çalışır. Ayarları /etc/pkb/pkb.yaml
+ dosyasındadır. İsteğe bağlı öncelik düşürme özelliği varsayılan olarak
+ kapalıdır.

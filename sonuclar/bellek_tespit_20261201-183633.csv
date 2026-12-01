@@ -1,0 +1,4 @@
+tekrar,yuk_mb,uyari_geldi,guvenlik_durdurdu,en_dusuk_kullanilabilir_mb,bildirilen_kullanilabilir_mb,olculen_kullanilabilir_mb,bildirilen_ad,bildirilen_pid,gercek_pid,bildirilen_rss_mb,olculen_rss_mb,gecikme_yuk_s,gecikme_esik_s,pkb_sayaci_s
+1,2729,True,False,312.2,325,325.3,stress-ng-vm,2300,2300,2764.8,2732.1,23.557,17.369,16
+2,2757,True,False,276.9,277,277.8,stress-ng-vm,2341,2341,2764.8,2762.1,16.971,16.338,16
+3,2754,True,False,286.7,286,286.7,stress-ng-vm,2371,2371,2764.8,2757.1,17.018,15.477,16

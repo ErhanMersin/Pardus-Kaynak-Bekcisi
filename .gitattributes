@@ -1,2 +1,10 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Linux'ta çalışan dosyalar Windows'ta da LF kalsın (CRLF derlemeyi bozar)
+debian/** text eol=lf
+systemd/** text eol=lf
+scripts/** text eol=lf
+
+# Ham test sonuçları olduğu gibi saklansın
+sonuclar/** -text

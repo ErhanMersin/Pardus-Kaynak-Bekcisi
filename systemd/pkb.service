@@ -1,0 +1,34 @@
+# PKB systemd kullanıcı servisi (systemctl --user).
+# Masaüstü bildirimi gönderebilmek için root olarak değil, oturum açan
+# kullanıcı olarak çalışır.
+# .deb paketi bu dosyayı /usr/lib/systemd/user/pkb.service yoluna kuracak.
+
+[Unit]
+Description=Pardus Kaynak Bekçisi (PKB)
+Documentation=https://github.com/ErhanMersin/Pardus-Kaynak-Bekcisi
+# Paket servisi tüm kullanıcılar için etkinleştirir; root ve giriş ekranı
+# (lightdm) gibi sistem hesaplarında çalışmasın.
+ConditionUser=!@system
+
+[Service]
+# exec: python3 başlatılamazsa "systemctl --user start" hata verir.
+Type=exec
+# pkb paketi bu dizinin altındadır; "python3 -m pkb.main" onu buradan bulur.
+WorkingDirectory=/usr/share/pkb
+ExecStart=/usr/bin/python3 -m pkb.main --config /etc/pkb/pkb.yaml
+# Günlükte "python3" yerine "pkb" adı görünsün.
+SyslogIdentifier=pkb
+
+# Beklenmedik biçimde kapanırsa (ör. SIGKILL) 5 sn sonra yeniden başlat.
+Restart=on-failure
+RestartSec=5
+# Çıkış kodu 1: yapılandırma hatası ya da yakalanmamış Python hatası.
+# Yeniden denemek bunları düzeltmez, servis "failed" durumunda kalır.
+RestartPreventExitStatus=1
+
+# Servis ve alt süreçleri (notify-send) sudo gibi yollarla yetki kazanamasın.
+NoNewPrivileges=yes
+
+[Install]
+# "enable" edilince kullanıcının systemd oturumuyla birlikte başlar.
+WantedBy=default.target
