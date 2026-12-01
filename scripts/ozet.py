@@ -63,7 +63,7 @@ def rapor(ozetler):
         calistirmalar = sorted((o for o in ozetler if o["test"] == test),
                                key=lambda o: o["tarih"])
         if not calistirmalar:
-            satirlar += ["", "Henüz çalıştırılmadı."]
+            satirlar += ["", "Çalıştırılmadı."]
         for o in calistirmalar:
             satirlar += [
                 "",

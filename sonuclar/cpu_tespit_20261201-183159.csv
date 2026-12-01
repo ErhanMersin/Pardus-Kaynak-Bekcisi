@@ -1,0 +1,11 @@
+tekrar,isci_pid,uyari_geldi,bildirilen_ad,bildirilen_cpu,gecikme_yuk_s,pkb_sayaci_s,isci_basladi_s,en_dusuk_cpu_yuzde,esige_indi,en_uzun_bosluk_s
+1,1983,True,stress-ng-cpu,100,36.518,15,0.442,66.6,True,1.013
+2,2039,True,stress-ng-cpu,100,19.187,16,0.227,99.1,False,0.213
+3,2066,True,stress-ng-cpu,100,18.244,16,0.217,99.3,False,0.179
+4,2093,True,stress-ng-cpu,100,20.118,17,0.216,52.0,True,1.008
+5,2120,True,stress-ng-cpu,100,18.966,16,0.225,98.8,False,0.121
+6,2145,True,stress-ng-cpu,100,18.926,16,0.214,98.9,False,0.167
+7,2170,True,stress-ng-cpu,100,19.278,16,0.218,99.2,False,0.228
+8,2197,True,stress-ng-cpu,100,19.551,16,0.214,98.8,False,0.12
+9,2224,True,stress-ng-cpu,100,19.947,16,0.427,99.2,False,0.258
+10,2250,True,stress-ng-cpu,100,18.151,16,0.499,99.2,False,1.385

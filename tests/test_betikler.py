@@ -111,4 +111,4 @@ def test_rapor_lists_every_run_including_invalid():
     assert metin.index("2026-12-01 10:00:00") < metin.index("2026-12-02 10:00:00")
     assert ortak.GECERSIZ in metin and ortak.SAGLANDI in metin
     assert "a\\|b" in metin  # tablo sütunları bozulmamalı
-    assert "Henüz çalıştırılmadı." in metin  # diğer testler
+    assert "Çalıştırılmadı." in metin  # diğer testler
