@@ -57,6 +57,10 @@ def tek_deneme(no, ayarlar):
         "isci_basladi_s": round(ornekler[0][0] - t0, 3) if ornekler else None,
         "en_dusuk_cpu_yuzde": round(en_dusuk, 1) if en_dusuk is not None else None,
         "esige_indi": en_dusuk is not None and en_dusuk <= esik,
+        # Örnekler yaklaşık 0,1 sn arayla alınır; büyük boşluk, betiğin de
+        # o sırada çalışamadığını gösterir (ör. sanal makine duraksadı).
+        "en_uzun_bosluk_s": round(max(
+            (b[0] - a[0] for a, b in zip(ornekler, ornekler[1:])), default=0), 3),
     }
     ham = [
         {"tekrar": no, "zaman_s": round(t - t0, 3), "cpu_saniyesi": round(cpu, 2)}
@@ -112,8 +116,16 @@ def main():
         f"İşçinin CPU kullanımı {ayarlar['interval_s']:g} saniyelik bir aralıkta "
         f"%{ayarlar['cpu']['threshold_percent']:g} veya altına inen denemeler: "
         + (", ".join(inen) if inen else "yok")
-        + ". İnen denemelerde PKB'nin sayacı sıfırlanmış olabilir."
+        + ". İnen denemelerde PKB'nin sayacı sıfırlanmış olabilir. Sıfırlanma yalnızca yükün "
+        "başından ölçülen gecikmeyi uzatır, PKB sayacını uzatmaz.",
+        "Betiğin kendi örnekleri arasındaki en uzun boşluk: "
+        f"{max(s['en_uzun_bosluk_s'] for s in satirlar):.1f} sn (normalde 1 sn'nin altındadır; "
+        "uzun boşluk sistemin duraksadığını gösterebilir).",
     ]
+    gec = [str(s["tekrar"]) for s in gelen if s["pkb_sayaci_s"] > sinir]
+    if gec:
+        notlar.append(f"PKB sayacı sınırı aşan denemeler: {', '.join(gec)}. Nedeni bu testle "
+                      "belirlenemez; ham verilere ve servis günlüğüne bakın.")
     if ortak.servis_degisti_mi(servis_pid):
         notlar.append("Servis ölçüm sırasında durdu ya da yeniden başladı; sonuç geçersiz.")
         for k in kontroller:

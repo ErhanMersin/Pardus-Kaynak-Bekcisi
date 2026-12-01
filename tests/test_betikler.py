@@ -1,5 +1,6 @@
 """Ölçüm betiklerinin (scripts/) yardımcı fonksiyonlarının testleri."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -55,6 +56,18 @@ def test_memory_alert_without_process_is_parsed():
 
 def test_other_log_lines_are_ignored():
     assert ortak.uyari_coz("pkb.main: PKB başladı (yapılandırma: x, aralık: 2 sn)") is None
+
+
+# --- servis başladıktan sonra değişen dosyalar ---
+
+def test_degisen_dosyalar(tmp_path):
+    dosya = tmp_path / "rules.py"
+    dosya.write_text("")
+    # Paket dosyaları gibi: mtime eski, ctime yeni.
+    os.utime(dosya, (1, 1))
+    degisme = dosya.stat().st_ctime
+    assert ortak.degisen_dosyalar([dosya], degisme - 10) == [dosya]
+    assert ortak.degisen_dosyalar([dosya], degisme + 10) == []
 
 
 # --- en_dusuk_cpu ---

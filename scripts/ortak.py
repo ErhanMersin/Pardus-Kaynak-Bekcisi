@@ -65,6 +65,14 @@ def servis_bilgisi():
     return dict(satir.split("=", 1) for satir in cikti.splitlines() if "=" in satir)
 
 
+def degisen_dosyalar(dosyalar, baslangic):
+    """baslangic anından (time.time() ölçeğinde) sonra değişen dosyalar.
+
+    ctime'a bakılır: paketten kurulan dosyaların mtime'ı kurulum zamanı değildir.
+    """
+    return [d for d in dosyalar if os.stat(d).st_ctime > baslangic]
+
+
 def hazirlik(*programlar):
     """Servisi ve gerekli programları denetler; (ayarlar, servis PID'i) döndürür."""
     for program in programlar:
@@ -85,11 +93,15 @@ def hazirlik(*programlar):
     except ConfigError as e:
         hata(str(e))
 
-    # Ayar dosyası servis başladıktan sonra değiştiyse servis eski ayarları kullanıyordur.
+    # Kod ya da ayar dosyası servis başladıktan sonra değiştiyse (ör. paket güncellendi)
+    # servis hâlâ eskisini kullanıyordur; sonuç yanlış sürüme yazılmasın.
     calisma_suresi = time.monotonic() - int(bilgi["ActiveEnterTimestampMonotonic"]) / 1e6
-    if os.stat(AYAR_DOSYASI).st_ctime > time.time() - calisma_suresi:
-        hata("Ayar dosyası servis başladıktan sonra değişmiş. "
-             "Önce: systemctl --user restart pkb")
+    dosyalar = [AYAR_DOSYASI, *sorted(Path(KOD_DIZINI, "pkb").glob("*.py"))]
+    degisen = degisen_dosyalar(dosyalar, time.time() - calisma_suresi)
+    if degisen:
+        hata(f"Servis başladıktan sonra değişen dosya var ({degisen[0]}). Servis eski kodu "
+             "ya da ayarları kullanıyor. Önce: "
+             "systemctl --user daemon-reload; systemctl --user restart pkb")
     return ayarlar, int(bilgi["MainPID"])
 
 

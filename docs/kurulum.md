@@ -129,7 +129,7 @@ Bu iki komut o anda çalışan servisleri durdurmaz veya başlatmaz, yalnızca s
 
 ## 8. Güncelleme ve kaldırma
 
-**Güncelleme:** Yeni paketi 2. bölümdeki gibi kurun (dosya adındaki sürüm değişir), sonra servisi yeniden başlatın:
+**Güncelleme:** Yeni paketi 2. bölümdeki gibi kurun (dosya adındaki sürüm değişir), sonra servisi yeniden başlatın. Yeniden başlatmazsanız paket sürümü yeni görünse de servis **eski kodla çalışmaya devam eder**:
 
 ```bash
 systemctl --user daemon-reload

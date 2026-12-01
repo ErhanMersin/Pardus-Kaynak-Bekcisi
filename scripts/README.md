@@ -9,7 +9,7 @@ Betikler, **paketten kurulup çalışan** PKB servisini önerideki başarı öl�
 3. Elle başlatılmış başka bir PKB varsa kapatın.
 4. Komutları proje klasöründe, `sudo` kullanmadan ve teker teker çalıştırın. Testleri aynı anda çalıştırmayın.
 
-Ayar dosyası servis başladıktan sonra değiştiyse betikler çalışmaz; önce `systemctl --user restart pkb` çalıştırın.
+PKB'nin kodu veya ayar dosyası servis başladıktan sonra değiştiyse (örneğin paket güncellendiyse) betikler çalışmaz. Önce `systemctl --user daemon-reload; systemctl --user restart pkb` çalıştırın.
 
 ## Testler
 
@@ -34,7 +34,7 @@ Seçenekleri görmek için: `python3 scripts/cpu_tespit.py --help` (diğer ölç
 
 - **CPU gecikmesi iki şekilde verilir.** *Yükün başından* gecikme, stress-ng'nin başlatıldığı andan uyarının günlüğe yazıldığı ana kadardır. *PKB sayacı* ise uyarı metnindeki süredir ve eşiğin aşıldığını gören ilk ölçümden başlar. Öneride sürenin hangi andan başlayacağı yazmadığı için ikisi de 17 saniyelik (15 + 2) sınırla karşılaştırılır.
 - **Her CPU denemesi farklı bir anda başlar.** Denemeler arasına rastgele bir bekleme eklenir. Böylece sonuçlar yükün PKB'nin ölçüm aralığının hep aynı anında başlamasına bağlı kalmaz.
-- **Sayaç sıfırlanmış olabilir mi?** CPU testi, stress-ng işçisinin CPU süresini saniyede yaklaşık 10 kez kaydeder. Kullanım, PKB'nin ölçüm aralığı uzunluğundaki bir sürede eşiğe veya altına indiyse deneme işaretlenir. PKB'nin ölçüm anları bilinmediği için bu kesin kanıt değil, olası bir nedendir.
+- **Sayaç sıfırlanmış olabilir mi?** CPU testi, stress-ng işçisinin CPU süresini saniyede yaklaşık 10 kez kaydeder. Kullanım, PKB'nin ölçüm aralığı uzunluğundaki bir sürede eşiğe veya altına indiyse deneme işaretlenir. PKB'nin ölçüm anları bilinmediği için bu kesin kanıt değil, olası bir nedendir. Sıfırlanma PKB sayacını uzatmaz, yalnızca yükün başından ölçülen gecikmeyi uzatır. Betik kendi örnekleri arasındaki en uzun boşluğu da yazar; büyük bir boşluk sistemin o sırada duraksadığını gösterebilir.
 - **Beyaz liste testinde bir kontrol süreci vardır.** Listede olmayan kontrol süreci aynı yükte uyarı vermezse sonuç geçersiz sayılır.
 - **Bellekteki fark sınırları test için seçildi.** Kullanılabilir bellek için 50 MB, süreç belleği için %10 farka izin verilir. Uyarı 1 GB ve üzerini tek ondalıkla gösterdiği için yuvarlama farkı oluşur.
 - **Öncelik testi eylemin etkisini ölçer.** Önceliği kurulu paketteki `pkb.actions.apply()` ile düşürür. Servisin uyarıdan eyleme kadar bütün akışını ölçmez. Düşük öncelikteki en uzun süre, normal önceliktekinin en kısasından azsa iyileşme var sayılır.
