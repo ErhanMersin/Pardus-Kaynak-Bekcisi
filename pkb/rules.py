@@ -14,12 +14,16 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Alert:
     kind: str           # "cpu" veya "memory"
-    pid: int | None     # bellek alarmında None
-    name: str | None    # bellek alarmında None
+    pid: int | None     # CPU: alarmı veren süreç; bellek: en çok kullanan süreç (yoksa None)
+    name: str | None    # süreç adı (bellekte aday yoksa None)
     value: float        # o anki ölçüm: CPU yüzdesi veya kullanılabilir MB
     threshold: float    # aşılan eşik
     since: float        # eşiğin aşılmaya başladığı zaman
     time: float         # alarmın verildiği zaman
+    # Aşağıdakiler yalnızca bellek alarmında dolar:
+    rss_mb: float | None = None        # en çok kullanan sürecin RSS'i
+    count: int | None = None           # aynı adlı süreç sayısı (kendisi dahil)
+    group_rss_mb: float | None = None  # aynı adlı süreçlerin toplam RSS'i
 
 
 class RuleEngine:
@@ -44,7 +48,9 @@ class RuleEngine:
         """Bir snapshot'ı değerlendirir, bu ölçümde oluşan alarmları döndürür."""
         now = snapshot["time"]
         alerts = self._check_cpu(now, snapshot["processes"])
-        mem_alert = self._check_memory(now, snapshot["mem_available_mb"])
+        mem_alert = self._check_memory(
+            now, snapshot["mem_available_mb"], snapshot["processes"]
+        )
         if mem_alert is not None:
             alerts.append(mem_alert)
         return alerts
@@ -87,7 +93,7 @@ class RuleEngine:
                 if key not in seen:
                     del state[key]
 
-    def _check_memory(self, now, available_mb):
+    def _check_memory(self, now, available_mb, processes):
         if available_mb >= self._mem_min:
             self._mem_since = None
             return None
@@ -98,5 +104,33 @@ class RuleEngine:
             self._mem_last_alert, now
         ):
             self._mem_last_alert = now
-            return Alert("memory", None, None, available_mb, self._mem_min, self._mem_since, now)
+            # En çok kullananı yalnızca alarm anında ararız, her turda değil.
+            top = self._top_memory_process(processes) or (None,) * 5
+            pid, name, rss_mb, count, group_rss_mb = top
+            return Alert(
+                "memory", pid, name, available_mb, self._mem_min, self._mem_since, now,
+                rss_mb, count, group_rss_mb,
+            )
         return None
+
+    def _top_memory_process(self, processes):
+        """RSS'i en büyük süreci bulur (beyaz liste hariç).
+
+        Dönen değer: (pid, ad, RSS MB, aynı adlı süreç sayısı, aynı adlıların
+        toplam MB'ı); aday yoksa None.
+
+        Seçim tek tek süreçler üzerinden yapılır. Aynı programı çalıştıran
+        süreçler paylaşılan belleği (program kodu, kütüphaneler) her biri ayrı
+        sayar; grup toplamına göre seçmek asıl tüketiciyi gizleyebilir. Grup
+        yalnızca ek bilgi olarak hesaplanır (ör. çok süreçli tarayıcılar için).
+        """
+        candidates = [
+            (pid, info) for pid, info in processes.items()
+            if info["name"] not in self._whitelist
+        ]
+        if not candidates:
+            return None
+        pid, info = max(candidates, key=lambda item: item[1]["rss_mb"])
+        name = info["name"]
+        same_name = [p["rss_mb"] for p in processes.values() if p["name"] == name]
+        return pid, name, info["rss_mb"], len(same_name), sum(same_name)

@@ -46,6 +46,21 @@ def test_format_memory():
     )
 
 
+def test_format_memory_single_process():
+    alert = Alert("memory", 1234, "stress-ng-vm", 300, 400, 2.0, 18.0, 3172.0, 1, 3172.0)
+    assert format_message(alert)[1] == (
+        "Kullanılabilir bellek 300 MB, 16 sn'dir eşiğin (400 MB) altında. "
+        "En çok kullanan: stress-ng-vm (PID 1234) 3.1 GB"
+    )
+
+
+def test_format_memory_with_same_name_group():
+    alert = Alert("memory", 1234, "firefox", 300, 400, 2.0, 18.0, 650.0, 8, 2662.0)
+    assert format_message(alert)[1].endswith(
+        "En çok kullanan: firefox (PID 1234) 650 MB; aynı adlı 8 süreç toplam 2.6 GB"
+    )
+
+
 def test_format_unknown_kind():
     with pytest.raises(ValueError):
         format_message(Alert("disk", None, None, 1, 1, 0.0, 0.0))
