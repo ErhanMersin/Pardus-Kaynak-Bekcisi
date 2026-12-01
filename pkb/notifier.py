@@ -33,9 +33,20 @@ def format_message(alert):
             f"Kullanılabilir bellek {alert.value:.0f} MB, {duration} sn'dir "
             f"eşiğin ({alert.threshold:g} MB) altında"
         )
+        if alert.name is not None:
+            body += f". En çok kullanan: {alert.name} (PID {alert.pid}) {_format_mb(alert.rss_mb)}"
+            if alert.count > 1:
+                body += f"; aynı adlı {alert.count} süreç toplam {_format_mb(alert.group_rss_mb)}"
     else:
         raise ValueError(f"bilinmeyen alarm türü: {alert.kind!r}")
     return title, body
+
+
+def _format_mb(mb):
+    """3172 -> "3.1 GB", 512 -> "512 MB"."""
+    if mb >= 1024:
+        return f"{mb / 1024:.1f} GB"
+    return f"{mb:.0f} MB"
 
 
 def notify(alert):

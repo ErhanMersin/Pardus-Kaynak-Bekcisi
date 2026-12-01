@@ -122,6 +122,59 @@ def test_memory_cooldown(engine):
     assert alert_times(engine, range(0, 80, 2), mem=300) == [16.0, 76.0]
 
 
+def mem_alert(engine, procs):
+    """Belleği 15+ sn düşük tutar, oluşan bellek alarmını döndürür.
+
+    procs: {pid: (ad, rss_mb)}; CPU düşük tutulur ki yalnızca bellek alarmı olsun.
+    """
+    snapshot_procs = {
+        pid: {"name": name, "cpu_percent": 1.0, "rss_mb": rss, "uid": 1000}
+        for pid, (name, rss) in procs.items()
+    }
+    alerts = []
+    for t in range(0, 18, 2):
+        alerts += engine.evaluate({"time": float(t), "mem_available_mb": 300,
+                                   "processes": snapshot_procs})
+    [alert] = alerts
+    return alert
+
+
+def test_memory_alarm_names_top_process(engine):
+    alert = mem_alert(engine, {1: ("stress-ng-vm", 3000.0), 2: ("bash", 5.0)})
+    assert (alert.pid, alert.name, alert.rss_mb, alert.count, alert.group_rss_mb) == (
+        1, "stress-ng-vm", 3000.0, 1, 3000.0
+    )
+
+
+def test_memory_alarm_picks_single_process_not_group(engine):
+    # Gerçek ortamda görülen durum: 1.5 GB'lık tek süreç, toplamı daha büyük
+    # (paylaşılan bellek yüzünden şişmiş) çok süreçli bir gruba kaybetmemeli.
+    alert = mem_alert(engine, {
+        1: ("python3", 1500.0),
+        2: ("MainThread", 600.0), 3: ("MainThread", 570.0), 4: ("MainThread", 240.0),
+        5: ("MainThread", 150.0),
+    })
+    assert (alert.pid, alert.name) == (1, "python3")
+
+
+def test_memory_alarm_reports_same_name_group(engine):
+    alert = mem_alert(engine, {1: ("firefox", 1100.0), 2: ("firefox", 300.0), 3: ("x", 500.0)})
+    assert (alert.pid, alert.name, alert.rss_mb) == (1, "firefox", 1100.0)
+    assert (alert.count, alert.group_rss_mb) == (2, 1400.0)
+
+
+def test_memory_alarm_skips_whitelisted(engine):
+    alert = mem_alert(engine, {1: ("Xorg", 5000.0), 2: ("firefox", 1000.0)})
+    assert alert.name == "firefox"
+
+
+def test_memory_alarm_without_candidates(engine):
+    alert = mem_alert(engine, {1: ("Xorg", 5000.0)})
+    assert (alert.pid, alert.name, alert.rss_mb, alert.count, alert.group_rss_mb) == (
+        None, None, None, None, None
+    )
+
+
 def test_cpu_and_memory_together(engine):
     for t in range(0, 16, 2):
         engine.evaluate(snap(t, HOT, mem=300))
