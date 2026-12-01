@@ -8,3 +8,6 @@ BIL461 İşletim Sistemleri projesi.
 - `config/pkb.yaml` – eşikler ve beyaz liste
 - `systemd/`, `debian/`, `scripts/` – servis, paketleme, test betikleri (Erhan)
 - `tests/` – pytest testleri
+
+## Kurulum
+Paketi derleme, kurma, çalıştırma ve kaldırma adımları: [docs/kurulum.md](docs/kurulum.md)
