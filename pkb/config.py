@@ -14,7 +14,7 @@ import yaml
 MAX_PROCESS_NAME_LEN = 15
 
 DEFAULTS = {
-    "interval_s": 2,
+    "interval_s": 1,
     "cpu": {
         "threshold_percent": 90,
         "duration_s": 15,
