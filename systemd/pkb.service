@@ -6,6 +6,9 @@
 [Unit]
 Description=Pardus Kaynak Bekçisi (PKB)
 Documentation=https://github.com/ErhanMersin/Pardus-Kaynak-Bekcisi
+# Paket servisi tüm kullanıcılar için etkinleştirir; root ve giriş ekranı
+# (lightdm) gibi sistem hesaplarında çalışmasın.
+ConditionUser=!@system
 
 [Service]
 # exec: python3 başlatılamazsa "systemctl --user start" hata verir.

@@ -1,0 +1,3 @@
+pkb/*.py usr/share/pkb/pkb
+config/pkb.yaml etc/pkb
+systemd/pkb.service usr/lib/systemd/user

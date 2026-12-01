@@ -1,0 +1,8 @@
+#!/usr/bin/make -f
+# Paketleme adımlarını debhelper yürütür:
+#   dh_install              -> debian/pkb.install'daki dosyaları yerleştirir
+#   dh_installsystemduser   -> servisi kullanıcı oturumları için etkinleştirir
+#   dh_python3              -> Python bağımlılığını ve .pyc işlemlerini ekler
+
+%:
+	dh $@
