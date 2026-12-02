@@ -222,3 +222,12 @@ Ayrıntılar ve test sonuçları: `technical_report.pdf`, `docs/test-raporu.md`.
 | `scripts/` | Pardus üzerindeki ölçüm betikleri (bkz. `scripts/README.md`) |
 | `docs/` | Kurulum yönergesi, toplayıcı belgesi, servis/paket açıklaması ve test raporu |
 | `sonuclar/` | Ölçüm betiklerinin ham sonuçları |
+| `LICENSE` | Lisans metni (GPL-3.0) |
+
+## Lisans
+
+PKB, [GNU Genel Kamu Lisansı sürüm 3](https://www.gnu.org/licenses/gpl-3.0.html) veya (tercihinize göre) daha sonraki bir sürümü (GPL-3.0-or-later) ile lisanslanmıştır. Lisansın tam metni `LICENSE` dosyasındadır.
+
+Telif hakkı © 2026 Delfin Kütükcü, Zeynep Sarılar, Erhan Hıdır Mersin.
+
+Çalışma zamanında kullanılan dış bileşenler kendi lisanslarıyla dağıtılır: PyYAML (MIT), libnotify / `notify-send` (LGPL-2.1+).
