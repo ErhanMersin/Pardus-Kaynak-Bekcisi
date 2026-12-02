@@ -1,0 +1,59 @@
+{
+  "test": "yanlis_alarm",
+  "tarih": "2026-12-02T15:44:01",
+  "kontroller": [
+    {
+      "ad": "Yanlış alarm: 30 dk normal kullanım",
+      "hedef": "en fazla 1",
+      "olculen": "30.0 dk'da 0 uyarı",
+      "durum": "SAĞLANDI"
+    },
+    {
+      "ad": "Yanlış alarm: beyaz listedeki süreçler",
+      "hedef": "0 uyarı",
+      "olculen": "0 uyarı",
+      "durum": "SAĞLANDI"
+    }
+  ],
+  "notlar": [
+    "Testteki bütün uyarılar yanlış alarm sayılır. Uyarıya neden olan süreçler ham verideki CSV dosyasındadır (uyarı yoksa CSV oluşmaz)."
+  ],
+  "ham_veri": [],
+  "ortam": {
+    "isletim_sistemi": "Pardus GNU/Linux 25 (yirmibes)",
+    "cekirdek": "6.12.111+deb13-amd64",
+    "islemci_sayisi": 4,
+    "bellek_mb": 3921,
+    "sanallastirma": "oracle",
+    "python": "3.13.5",
+    "pkb_paketi": "0.1.2",
+    "stress_ng": null
+  },
+  "ayarlar": {
+    "interval_s": 1,
+    "cpu": {
+      "threshold_percent": 90,
+      "duration_s": 15
+    },
+    "memory": {
+      "min_available_mb": 400,
+      "duration_s": 15
+    },
+    "cooldown_s": 60,
+    "whitelist": [
+      "systemd",
+      "Xorg",
+      "xfwm4",
+      "xfce4-panel",
+      "xfdesktop",
+      "lightdm",
+      "pipewire",
+      "pulseaudio"
+    ],
+    "actions": {
+      "enabled": false,
+      "dry_run": true,
+      "nice_value": 10
+    }
+  }
+}

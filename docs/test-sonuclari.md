@@ -113,7 +113,17 @@ Bu dosyayı `python3 scripts/ozet.py` üretir; elle değiştirmeyin. Testlerin n
 
 ## Yanlış alarm
 
-Çalıştırılmadı.
+### 2026-12-02 15:44:01
+
+| Kontrol | Hedef | Ölçülen | Durum |
+|---|---|---|---|
+| Yanlış alarm: 30 dk normal kullanım | en fazla 1 | 30.0 dk'da 0 uyarı | SAĞLANDI |
+| Yanlış alarm: beyaz listedeki süreçler | 0 uyarı | 0 uyarı | SAĞLANDI |
+
+- Testteki bütün uyarılar yanlış alarm sayılır. Uyarıya neden olan süreçler ham verideki CSV dosyasındadır (uyarı yoksa CSV oluşmaz).
+- Ortam: Pardus GNU/Linux 25 (yirmibes), çekirdek 6.12.111+deb13-amd64, 4 işlemci, 3921 MB RAM, sanallaştırma: oracle, Python 3.13.5, pkb paketi 0.1.2, stress-ng yok
+- Ayarlar: ölçüm aralığı 1 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; cooldown 60 sn
+- Ham veri: yok
 
 ## Servis yükü
 
