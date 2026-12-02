@@ -1,6 +1,6 @@
 # Test raporu
 
-Bu rapor, PKB'nin 1 Aralık 2026'da Pardus üzerinde yapılan testlerini özetler.
+Bu rapor, PKB'nin 1–2 Aralık 2026'da Pardus üzerinde yapılan testlerini özetler.
 
 - Betiklerin ürettiği bütün sonuçlar: [test-sonuclari.md](test-sonuclari.md)
 - Ham veriler: [sonuclar/](../sonuclar)
@@ -8,22 +8,22 @@ Bu rapor, PKB'nin 1 Aralık 2026'da Pardus üzerinde yapılan testlerini özetle
 
 ## 1. Özet
 
-Aksi yazmıyorsa sonuçlar 0.1.1 paketiyle alındı.
+CPU ve servis yükü sonuçları 0.1.2 paketiyle, diğerleri 0.1.1 ile alındı. 0.1.2, CPU uyarısını hızlandırmak için ölçüm aralığını 1 sn'ye indirir ve CPU sayacını eşiğin aşıldığı ölçüm aralığının başından başlatır.
 
 | Ölçüt | Hedef | Ölçülen | Durum |
 |---|---|---|---|
 | CPU: doğru süreç | 10/10 (bizim seçtiğimiz deneme sayısı) | 10/10 | Sağlandı |
-| CPU gecikmesi, PKB sayacına göre | en fazla 17 sn (15 + 2) | 10/10 deneme; 15–17 sn | Sağlandı |
-| CPU gecikmesi, yükün başından | en fazla 17 sn (15 + 2) | 0/10 deneme; 18,15–36,52 sn | **Sağlanmadı** |
+| CPU gecikmesi, PKB sayacına göre | en fazla 17 sn (15 + 2) | 10/10 deneme; 15–16 sn | Sağlandı |
+| CPU gecikmesi, yükün başından | en fazla 17 sn (15 + 2) | 7/10 deneme; ortanca 15,89 sn, en düşük 15,17, en yüksek 21,09 sn | **Sağlanmadı** (7/10) |
 | Bellek: uyarı, doğru süreç ve bellek değerleri | her biri 3/3 (bizim seçtiğimiz deneme sayısı) | her biri 3/3 | Sağlandı |
 | Beyaz listedeki süreç uyarı vermez | 0 uyarı | 0 uyarı (yalnızca `xfdesktop` adı denendi) | Bu denemede sağlandı |
-| Servisin boştaki CPU kullanımı | %1'in altında | ortalama %0,22 | Sağlandı |
+| Servisin boştaki CPU kullanımı | %1'in altında | ortalama %0,50 | Sağlandı |
 | Servisin bellek kullanımı | 30 MB'ın altında | en yüksek 17,1 MB | Sağlandı |
 | 30 dakikalık kullanımda yanlış alarm | en fazla 1 | ölçülmedi | **Yapılmadı, doğrulanmadı** |
 | Öncelik etkisi, aynı oturum (ek işlev) | ölçülebilir iyileşme | ortanca %17 kısaldı, aralıklar çakışıyor | **Sağlanmadı** |
 | Öncelik etkisi, ayrı oturum (ek işlev) | ölçülebilir iyileşme | ortanca %31 kısaldı, aralıklar çakışmıyor | Sağlandı |
 
-Öneride gecikmenin hangi andan başlayacağı yazmıyor. Bu yüzden iki ölçüm de verildi. Yükün başından ölçüldüğünde hedef **hiçbir denemede** tutmadı.
+**0.1.2 ile PKB, CPU uyarısını 10 denemenin hepsinde 17 sn'nin altında verdi:** uyarıdaki süre 15 veya 16 sn'ydi. Öneride gecikmenin hangi andan başlayacağı yazmıyor. Bu yüzden yükün başından geçen süre de verildi. Bu süre 10 denemenin 7'sinde 17 sn'nin altında kaldı (0.1.1'de 0/10). Aşan üç denemede sanal makinenin CPU süresi hesabındaki gecikme görülüyor (3. bölüm).
 
 Beyaz liste testi, listedeki bütün adların normal kullanımda uyarı vermediğini göstermez. Bu da yanlış alarm testinde ölçülecekti.
 
@@ -37,7 +37,7 @@ Beyaz liste testi, listedeki bütün adların normal kullanımda uyarı vermedi�
 | Sanal makine | VirtualBox 7.2.4; 4 işlemci, 3921 MB RAM |
 | Bilgisayar | Windows 11, Intel Core 7 150U, 15,7 GB RAM |
 | Yazılım | Python 3.13.5, stress-ng 0.19.02 |
-| PKB ayarları | ölçüm aralığı 2 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; aynı uyarı için bekleme 60 sn; öncelik düşürme kapalı |
+| PKB ayarları | ölçüm aralığı 0.1.1'de 2 sn, 0.1.2'de 1 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; aynı uyarı için bekleme 60 sn; öncelik düşürme kapalı |
 
 Sonuçlar tek bir sanal makinede alındı. Fiziksel bir Pardus bilgisayarında test yapılmadı.
 
@@ -58,16 +58,25 @@ Bu sonuçlar silinmedi ve ham dosyalar değiştirilmedi. Durum, özet tablosuna 
 
 Her grupta 10 kez `stress-ng --cpu 1` çalıştırıldı. Her yük, PKB'nin ölçüm aralığının farklı bir anında başlatıldı. Uyarı, 20 denemenin hepsinde doğru süreç için geldi.
 
-| Ölçüm | 0.1.0 (18:05) | 0.1.1 (18:31) |
-|---|---|---|
-| PKB sayacı: hedefi tutan deneme | 9/10 | 10/10 |
-| PKB sayacı: en düşük / ortanca / en yüksek | 16 / 16 / 33 sn | 15 / 16 / 17 sn |
-| Yükün başından: hedefi tutan deneme | 0/10 | 0/10 |
-| Yükün başından: en düşük / ortanca / en yüksek | 18,03 / 19,41 / 36,64 sn | 18,15 / 19,23 / 36,52 sn |
+| Ölçüm | 0.1.0 (1 Ara 18:05) | 0.1.1 (1 Ara 18:31) | 0.1.2 (2 Ara 11:47) |
+|---|---|---|---|
+| PKB sayacı: hedefi tutan deneme | 9/10 | 10/10 | 10/10 |
+| PKB sayacı: en düşük / ortanca / en yüksek | 16 / 16 / 33 sn | 15 / 16 / 17 sn | 15 / 15 / 16 sn |
+| Yükün başından: hedefi tutan deneme | 0/10 | 0/10 | **7/10** |
+| Yükün başından: en düşük / ortanca / en yüksek | 18,03 / 19,41 / 36,64 sn | 18,15 / 19,23 / 36,52 sn | 15,17 / 15,89 / 21,09 sn |
 
-CPU kuralının kodu iki sürümde aynıdır. 20 denemenin 18'inde yükün başından geçen süre 18–20,5 sn, ikisinde yaklaşık 37 sn oldu.
+CPU kuralının kodu 0.1.0 ve 0.1.1'de aynıdır. Bu iki sürümdeki 20 denemenin 18'inde yükün başından geçen süre 18–20,5 sn, ikisinde yaklaşık 37 sn oldu.
 
-**Yükün başından geçen süre neden daha uzun?** PKB 2 saniyede bir ölçüm yapar ve sayacı, eşiğin aşıldığını gördüğü ilk ölçümde başlatır. Yükün ilk kez eşiğin üstünde görülmesi genellikle 2–4 sn sürer. Ölçümler 2 sn arayla yapıldığı için 15 saniyelik koşul da genellikle 16. saniyede sağlanır. Bu iki süre toplandığında yaklaşık 18–20 sn eder.
+**0.1.2'de ne değişti?** Ölçüm aralığı 2 sn'den 1 sn'ye indi. Sayaç da eşiğin aşıldığı ilk ölçümden değil, o ölçümün kapsadığı aralığın başından başlıyor, çünkü CPU yüzdesi o aralığın ortalamasıdır. Böylece yükün ilk görülmesi ve 15 saniyelik koşulun sağlanması arasındaki bekleme kısaldı. 0.1.2'de yükün başından geçen süre 10 denemenin 7'sinde 15,2–16,0 sn oldu.
+
+**0.1.2'de 17 sn'yi aşan üç deneme:** Üçünde de PKB sayacı 16 sn'ydi.
+
+- 5. denemede (21,09 sn) stress-ng işçisinin CPU süresi 4,5. ve 5,5. saniyeler arasında hiç artmadı, sonraki saniyede 2 sn arttı. 9. denemede (19,35 sn) 1,7. ve 3,7. saniyeler arasında artmadı, sonraki saniyede 3 sn arttı. Tek çekirdekli bir yük bir saniyede 1 sn'den fazla CPU süresi harcayamaz. Yani işçi aralıksız çalıştı, ama Pardus'un CPU süresi hesabı sanal makinede gecikmeli güncellendi. PKB bu aralıkta düşük kullanım gördüğü için sayacı büyük olasılıkla sıfırladı. Uyarıların gecikmesi buna uyuyor: 5,5 + 16 ≈ 21 ve 3,7 + 16 ≈ 19,4.
+- 10. denemede (17,14 sn) işçi 1,4 sn geç başladı. Betik normalde saniyede yaklaşık 10 örnek alır, bu denemede birçok kez 1–2 sn'de bir örnek alabildi. Bu, sanal makinenin yavaşladığını gösterir.
+
+Bu nedenle aşımların sanal makineden kaynaklandığını düşünüyoruz. Fiziksel bir bilgisayarda denenmediği için bu kesin değildir.
+
+**0.1.0 ve 0.1.1'de yükün başından geçen süre neden daha uzundu?** PKB 2 saniyede bir ölçüm yapar ve sayacı, eşiğin aşıldığını gördüğü ilk ölçümde başlatır. Yükün ilk kez eşiğin üstünde görülmesi genellikle 2–4 sn sürer. Ölçümler 2 sn arayla yapıldığı için 15 saniyelik koşul da genellikle 16. saniyede sağlanır. Bu iki süre toplandığında yaklaşık 18–20 sn eder.
 
 **33 sn'lik PKB sayacı (0.1.0, 9. deneme):** Sayaç sıfırlansaydı uyarıdaki süre de yeniden başlardı. Bu yüzden sıfırlanma 33 sn'yi açıklamaz.
 
@@ -111,11 +120,13 @@ Aynı CPU yükünü üreten iki süreç birlikte çalıştırıldı. Birine beya
 
 Bilgisayar boştayken çalışan PKB servisi 5 dakika boyunca ölçüldü. CPU yüzdesi tek çekirdeğe göredir.
 
-| | 0.1.0 (18:00) | 0.1.1 (18:27) |
-|---|---|---|
-| Ortalama CPU | %0,27 | %0,22 |
-| En yüksek bellek | 17,0 MB | 17,1 MB |
-| Sistem geneli ortalama CPU | %0,3 | %0,2 |
+| | 0.1.0 (1 Ara 18:00) | 0.1.1 (1 Ara 18:27) | 0.1.2 (2 Ara 11:52) |
+|---|---|---|---|
+| Ortalama CPU | %0,27 | %0,22 | %0,50 |
+| En yüksek bellek | 17,0 MB | 17,1 MB | 17,1 MB |
+| Sistem geneli ortalama CPU | %0,3 | %0,2 | %0,1 |
+
+0.1.2'de PKB saniyede bir ölçüm yaptığı için CPU kullanımı arttı, ama %1 sınırının altında kaldı.
 
 ### Öncelik etkisi (ek işlev)
 
@@ -182,13 +193,14 @@ Bu denemeler 0.1.1'den önceki kodla yapıldı.
 
 ### Birim testleri
 
-`ec6b9f9` sürümünde, Pardus'ta `python3 -m pytest -q tests` komutuyla **135 testin hepsi geçti**. Bu sayıya ekipteki herkesin testleri dahildir. Sonraki değişikliklerde (`783264b` ve bu raporun eklendiği sürüm) çalışan kod değişmedi. Yalnızca belgeler, sonuç dosyaları ve bir betiğin açıklaması güncellendi.
+`ec6b9f9` sürümünde, Pardus'ta `python3 -m pytest -q tests` komutuyla **135 testin hepsi geçti**. Bu sayıya ekipteki herkesin testleri dahildir. Zeynep'in CPU değişikliğinden sonra, `d8c6262` sürümünde (0.1.2) **139 testin hepsi geçti**. Eklenen 4 test, sayacın aralığın başından başladığını ve küçük zamanlama sapmalarının uyarıyı geciktirmediğini kontrol ediyor.
 
 ## 5. Yapılmayan testler ve sınırlamalar
 
 - **30 dakikalık yanlış alarm testi yapılmadı.** Bu ölçütün sağlandığı söylenemez. Betik hazır: `python3 scripts/yanlis_alarm.py`.
 - **Servisin uyarıdan sonra önceliği kendiliğinden düşürmesi denenmedi.**
-- CPU gecikmesi, yükün başından ölçüldüğünde hedefi tutmadı.
+- CPU gecikmesi yükün başından ölçüldüğünde 0.1.2'de 10 denemenin 7'sinde 17 sn'nin altında kaldı. Aşan üç denemede sanal makinenin zamanlama sorunu görüldü.
+- Bellek, beyaz liste ve öncelik testleri 0.1.2 ile tekrarlanmadı. 0.1.2 bellek kuralına yalnızca 0,1 sn'lik bir zamanlama payı ekler ve ölçüm aralığını 1 sn'ye indirir. Beyaz liste ve öncelik kodu değişmedi.
 - Deneme sayıları azdır: her CPU grubunda 10, her bellek grubunda 3, öncelik testindeki her durumda 5.
 - Yük testlerinde stress-ng, beyaz liste testinde ise yapay süreçler kullanıldı. Gerçek uygulamalar farklı davranabilir.
 - Zamanlama uyarıları yüzünden, süreye bağlı sonuçlar fiziksel bir bilgisayarda farklı çıkabilir. Bu ayrıca ölçülmedi.

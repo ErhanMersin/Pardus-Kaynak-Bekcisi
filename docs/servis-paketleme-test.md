@@ -8,7 +8,7 @@ Bu belge, projede Erhan'ın sorumlu olduğu kısmı açıklar: systemd servisi, 
 Delfin ve Zeynep'in kodu (pkb/, config/)
         │  debian/ dosyalarıyla paketlenir
         ▼
-pkb_0.1.1_all.deb ── apt install ──► /usr/share/pkb, /etc/pkb, systemd birimi
+pkb_0.1.2_all.deb ── apt install ──► /usr/share/pkb, /etc/pkb, systemd birimi
                                               │  kullanıcı oturum açınca
                                               ▼
                                       PKB servisi ──► bildirim + journald
@@ -54,7 +54,7 @@ Paketi **debhelper** oluşturur. `debian/rules` dosyasındaki `dh $@` komutu ger
 | Dosya | Görevi |
 |---|---|
 | `control` | Paketin adı, açıklaması ve bağımlılıkları. PKB saf Python olduğu için `Architecture: all` kullanılır |
-| `changelog` | Paketin sürümü ve değişiklikler. 0.1.1 ile bellek uyarısına süreç bilgisi eklendi |
+| `changelog` | Paketin sürümü ve değişiklikler. 0.1.1 ile bellek uyarısına süreç bilgisi eklendi, 0.1.2 ile CPU uyarısı hızlandı |
 | `pkb.install` | Dosyaların kurulacağı yerler |
 | `rules` | Paketleme adımlarını debhelper ile çalıştırır |
 | `source/format` | Paketin `native` olduğunu belirtir. Debian dosyaları proje koduyla aynı repodadır |
@@ -133,9 +133,9 @@ Bu testler şunları kontrol eder:
 
 **Servis çökerse ne olur?** `SIGKILL` gibi beklenmedik bir kapanmada 5 saniye sonra yeniden başlar. Bu, Pardus'ta denendi. Çıkış kodu 1 olan hatalarda, örneğin hatalı ayar dosyasında, yeniden başlamaz.
 
-**CPU uyarısı neden 15. saniyede gelmiyor?** PKB 2 saniyede bir ölçüm yapar. Yükün ilk kez görülmesi genellikle 2–4 sn sürer. 15 saniyelik koşul da genellikle 16. saniyede sağlanır. Bu yüzden uyarı çoğunlukla yükün başından 18–20 sn sonra gelir.
+**CPU uyarısı tam 15. saniyede mi gelir?** Hemen hemen. 0.1.2'de PKB saniyede bir ölçüm yapar ve sayacı eşiğin aşıldığı ölçüm aralığının başından başlatır. Uyarı, CPU kullanımı eşiği aştıktan sonra normalde en fazla 15 + 1 = 16 sn içinde gelir. 0.1.1'de ölçüm aralığı 2 sn'ydi ve uyarı yükün başından çoğunlukla 18–20 sn sonra geliyordu.
 
-**CPU gecikmesi hedefi tuttu mu?** PKB sayacına göre 0.1.1 ile yapılan 10 denemenin 10'unda tuttu. Yükün başından ölçüldüğünde hiçbirinde tutmadı. Öneride sürenin hangi andan başlayacağı yazmadığı için iki ölçüm de verildi. 0.1.0 ile yapılan bir denemede PKB sayacı 33 sn'ye çıktı. Bunun nedeni büyük olasılıkla sanal makinenin zamanlaması, ama kesin olarak kanıtlanmadı.
+**CPU gecikmesi hedefi tuttu mu?** Evet, 0.1.2 ile PKB uyarıyı 10 denemenin hepsinde 17 sn'nin altında, 15–16 sn'de verdi. Yükün başından ölçüldüğünde 10 denemenin 7'sinde 17 sn'nin altında kaldı (ortanca 15,89 sn). Aşan üç denemede sanal makinenin CPU süresi hesabı gecikti (0.1.1'de bu sayı 0/10'du). Öneride sürenin hangi andan başlayacağı yazmadığı için iki ölçüm de verildi. 0.1.0 ile yapılan bir denemede PKB sayacı 33 sn'ye çıktı. Bunun nedeni büyük olasılıkla sanal makinenin zamanlaması, ama kesin olarak kanıtlanmadı.
 
 **Öncelik düşürmek işe yarıyor mu?** Ayrı oturum testinde belirgin bir iyileşme görüldü (%31). Aynı oturum testinde ortanca süre %17 kısaldı, ama aralıklar çakıştığı için bizim ölçütümüze göre hedef tutmadı. Servisin uyarıdan sonra önceliği kendiliğinden düşürmesi ise Pardus'ta henüz denenmedi.
 

@@ -6,7 +6,7 @@ Denenen ortam: Pardus 25.2 XFCE (amd64), VirtualBox sanal makinesi.
 
 ## 1. Paketi derleme
 
-Elinizde `pkb_0.1.1_all.deb` varsa 2. bölüme geçin.
+Elinizde `pkb_0.1.2_all.deb` varsa 2. bölüme geçin.
 
 ```bash
 sudo apt update
@@ -19,14 +19,14 @@ dpkg-buildpackage -us -uc -b
 - `-us -uc`: paketi imzalamaz.
 - `-b`: yalnızca kurulabilir (ikili) paketi üretir.
 
-Paket, proje klasörünün bir üst klasöründe oluşur: `../pkb_0.1.1_all.deb`
+Paket, proje klasörünün bir üst klasöründe oluşur: `../pkb_0.1.2_all.deb`
 
 ## 2. Kurulum
 
 Paketin bulunduğu klasörde:
 
 ```bash
-sudo apt install ./pkb_0.1.1_all.deb
+sudo apt install ./pkb_0.1.2_all.deb
 ```
 
 Baştaki `./` gereklidir; apt böylece paketi depoda aramak yerine bu dosyayı kurar. Eksik bağımlılıkları (`python3-yaml`, `libnotify-bin` vb.) apt kurar.
@@ -64,7 +64,7 @@ sudo apt install stress-ng
 stress-ng --cpu 1 --timeout 60s
 ```
 
-Varsayılan ayarlarla, CPU kullanımı 15 saniye boyunca %90'ın üzerinde kalınca "PKB: Yüksek CPU" bildirimi görünür. PKB süreyi eşiğin aşıldığını gördüğü ilk ölçümden başlatır, bu yüzden yükün başından itibaren geçen süre daha uzundur. Pardus sanal makinesindeki 20 betikli denemenin 18'inde bu süre 18–20,5 saniye, ikisinde yaklaşık 37 saniye oldu. Elle yapılan bir denemede de 24–26 saniye ölçüldü.
+Varsayılan ayarlarla, CPU kullanımı 15 saniye boyunca %90'ın üzerinde kalınca "PKB: Yüksek CPU" bildirimi görünür. PKB saniyede bir ölçüm yapar ve süreyi eşiğin aşıldığı ölçüm aralığının başından başlatır. Pardus sanal makinesindeki 10 betikli denemede (0.1.2) uyarıdaki süre 15–16 saniye, yükün başından geçen süre ortanca 15,9 saniye oldu. 10 denemenin 3'ünde sanal makinenin yavaşlaması yüzünden bu süre 17–21 saniyeye çıktı.
 
 ## 5. Günlüğü görüntüleme
 
@@ -86,7 +86,7 @@ Değişiklikler servis yeniden başlatılınca geçerli olur. Çıktı `active` 
 
 | Ayar | Varsayılan | Anlamı |
 |---|---|---|
-| `interval_s` | 2 | Kaç saniyede bir ölçüm yapılacağı |
+| `interval_s` | 1 | Kaç saniyede bir ölçüm yapılacağı |
 | `cpu.threshold_percent` | 90 | Süreç başına CPU eşiği (%100 = bir çekirdeğin tamamı) |
 | `cpu.duration_s` | 15 | CPU eşiğinin kaç saniye boyunca aşılması gerektiği |
 | `memory.min_available_mb` | 400 | Sistemdeki kullanılabilir bellek eşiği (MB) |

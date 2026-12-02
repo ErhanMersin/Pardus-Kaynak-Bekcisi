@@ -37,6 +37,22 @@ Bu dosyayı `python3 scripts/ozet.py` üretir; elle değiştirmeyin. Testlerin n
 - Ayarlar: ölçüm aralığı 2 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; cooldown 60 sn
 - Ham veri: `sonuclar/cpu_tespit_20261201-183159.csv`, `sonuclar/cpu_tespit_20261201-183159_ornekler.csv`
 
+### 2026-12-02 11:47:06
+
+> **Sonradan eklenen not:** 5., 9. ve 10. denemelerde yükün başından 17 sn aşıldı; üçünde de PKB sayacı 16 sn'dir. 5. ve 9. denemelerde işçinin CPU süresi 1–2 sn hiç artmadı, sonraki saniyede ise 2–3 sn arttı. Tek çekirdekli bir yük saniyede 1 sn'den fazla CPU harcayamayacağı için işçi aralıksız çalışmış, Pardus'un CPU süresi hesabı sanal makinede gecikmeli güncellenmiştir. PKB'nin sayacı bu yüzden büyük olasılıkla sıfırlandı. 10. denemede işçi 1,4 sn geç başladı ve betik birçok kez 1–2 sn'de bir örnek alabildi; sanal makine yavaşlamıştır. Fiziksel bilgisayarda denenmediği için neden kesin değildir.
+
+| Kontrol | Hedef | Ölçülen | Durum |
+|---|---|---|---|
+| CPU: doğru süreç için uyarı | 10/10 | 10/10 | SAĞLANDI |
+| CPU: gecikme (PKB sayacı) | en fazla 17 sn | 10/10 deneme; en düşük 15.00, ortanca 15.00, en yüksek 16.00 sn | SAĞLANDI |
+| CPU: gecikme (yükün başından) | en fazla 17 sn | 7/10 deneme; en düşük 15.17, ortanca 15.89, en yüksek 21.09 sn | SAĞLANMADI |
+
+- İşçinin CPU kullanımı 1 saniyelik bir aralıkta %90 veya altına inen denemeler: 2, 3, 4, 5, 8, 9. İnen denemelerde PKB'nin sayacı sıfırlanmış olabilir. Sıfırlanma yalnızca yükün başından ölçülen gecikmeyi uzatır, PKB sayacını uzatmaz.
+- Betiğin kendi örnekleri arasındaki en uzun boşluk: 2.0 sn (normalde 1 sn'nin altındadır; uzun boşluk sistemin duraksadığını gösterebilir).
+- Ortam: Pardus GNU/Linux 25 (yirmibes), çekirdek 6.12.118+deb13-amd64, 4 işlemci, 3921 MB RAM, sanallaştırma: oracle, Python 3.13.5, pkb paketi 0.1.2, stress-ng, version 0.19.02 (gcc 14.2.0, x86_64 Linux 6.12.118+deb13-amd64)
+- Ayarlar: ölçüm aralığı 1 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; cooldown 60 sn
+- Ham veri: `sonuclar/cpu_tespit_20261202-114706.csv`, `sonuclar/cpu_tespit_20261202-114706_ornekler.csv`
+
 ## Bellek tespiti
 
 ### 2026-12-01 18:09:53
@@ -128,6 +144,19 @@ Bu dosyayı `python3 scripts/ozet.py` üretir; elle değiştirmeyin. Testlerin n
 - Ortam: Pardus GNU/Linux 25 (yirmibes), çekirdek 6.12.118+deb13-amd64, 4 işlemci, 3921 MB RAM, sanallaştırma: oracle, Python 3.13.5, pkb paketi 0.1.1, stress-ng, version 0.19.02 (gcc 14.2.0, x86_64 Linux 6.12.118+deb13-amd64)
 - Ayarlar: ölçüm aralığı 2 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; cooldown 60 sn
 - Ham veri: `sonuclar/servis_yuku_20261201-182713.csv`
+
+### 2026-12-02 11:52:34
+
+| Kontrol | Hedef | Ölçülen | Durum |
+|---|---|---|---|
+| Servis yükü: CPU (boşta) | %1'in altında | ortalama %0.50 | SAĞLANDI |
+| Servis yükü: bellek (RSS) | 30 MB'ın altında | en yüksek 17.1 MB | SAĞLANDI |
+
+- Süre: 300 sn. Sistem geneli CPU ortalaması: %0.1 (boşta sayılması için %10'un altında olmalı; bu sınır öneride yok, test için seçildi).
+- PKB'nin CPU yüzdesi bir çekirdeğe göredir (top ile aynı ölçek). MB = 1024 × 1024 bayt.
+- Ortam: Pardus GNU/Linux 25 (yirmibes), çekirdek 6.12.118+deb13-amd64, 4 işlemci, 3921 MB RAM, sanallaştırma: oracle, Python 3.13.5, pkb paketi 0.1.2, stress-ng, version 0.19.02 (gcc 14.2.0, x86_64 Linux 6.12.118+deb13-amd64)
+- Ayarlar: ölçüm aralığı 1 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; cooldown 60 sn
+- Ham veri: `sonuclar/servis_yuku_20261202-115234.csv`
 
 ## Öncelik etkisi (ek işlev)
 
