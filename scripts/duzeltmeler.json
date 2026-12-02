@@ -14,5 +14,8 @@
   ],
   "cpu_tespit_20261201-183159": [
     "1. denemede yükün başından 36,5 sn geçti, PKB sayacı ise 15 sn'dir. Aynı denemede işçinin CPU kullanımı eşiğin altına indi; bu, sayacın sıfırlanmış olmasıyla uyumludur ama kesin kanıt değildir. Test sırasında VirtualBox günlüğünde Pardus'tan 4 sn sinyal alınamadığı (18:29:30) ve 60 sn'lik zaman farkını kapatmaktan vazgeçildiği (18:30:24) kayıtları var. Bu kayıtlar 1. denemeyle eşleştirilemedi."
+  ],
+  "cpu_tespit_20261202-114706": [
+    "5., 9. ve 10. denemelerde yükün başından 17 sn aşıldı; üçünde de PKB sayacı 16 sn'dir. 5. ve 9. denemelerde işçinin CPU süresi 1–2 sn hiç artmadı, sonraki saniyede ise 2–3 sn arttı. Tek çekirdekli bir yük saniyede 1 sn'den fazla CPU harcayamayacağı için işçi aralıksız çalışmış, Pardus'un CPU süresi hesabı sanal makinede gecikmeli güncellenmiştir. PKB'nin sayacı bu yüzden büyük olasılıkla sıfırlandı. 10. denemede işçi 1,4 sn geç başladı ve betik birçok kez 1–2 sn'de bir örnek alabildi; sanal makine yavaşlamıştır. Fiziksel bilgisayarda denenmediği için neden kesin değildir."
   ]
 }
