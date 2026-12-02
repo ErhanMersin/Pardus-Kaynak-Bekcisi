@@ -111,7 +111,7 @@ Bunu testlerde de yaşadık. İlk dört ölçüm, 0.1.1 kurulu olmasına rağmen
 | `beyaz_liste.py` | Biri beyaz listedeki adı kullanan, diğeri kontrol için olan iki yük çalıştırır. Kontrol süreci uyarı vermezse sonuç geçersiz sayılır |
 | `servis_yuku.py` | Çalışan servisin CPU ve bellek kullanımını 5 dakika ölçer. Sistem boşta değilse sonuç geçersiz sayılır |
 | `oncelik_etkisi.py` | Sabit bir işin süresini yük yokken, normal öncelikli yükle ve düşük öncelikli yükle ölçer. `--ayri-oturum`, yükü ayrı bir oturumda başlatır |
-| `yanlis_alarm.py` | 30 dakikalık normal kullanımdaki uyarıları sayar. Test yarıda kesilirse sonuç geçersiz sayılır. **Bu test Pardus'ta yapılmadı** |
+| `yanlis_alarm.py` | 30 dakikalık normal kullanımdaki uyarıları sayar. Test yarıda kesilirse sonuç geçersiz sayılır. 0.1.2 ile 30 dk'da 0 uyarı |
 | `ozet.py` | Kaydedilmiş bütün sonuçlardan `docs/test-sonuclari.md` dosyasını oluşturur |
 
 **Olası sonuçlar:** `SAĞLANDI` hedefin tutulduğunu, `SAĞLANMADI` tutulmadığını gösterir. `GEÇERSİZ` ise test koşulları sağlanmadığı için sonucun değerlendirilemediği anlamına gelir.
@@ -139,11 +139,11 @@ Bu testler şunları kontrol eder:
 
 **Öncelik düşürmek işe yarıyor mu?** Ayrı oturum testinde belirgin bir iyileşme görüldü (%31). Aynı oturum testinde ortanca süre %17 kısaldı, ama aralıklar çakıştığı için bizim ölçütümüze göre hedef tutmadı. Servisin uyarıdan sonra önceliği kendiliğinden düşürmesi ise Pardus'ta henüz denenmedi.
 
-**Yanlış alarm hedefi tuttu mu?** Bilmiyoruz, çünkü 30 dakikalık test yapılmadı.
+**Yanlış alarm hedefi tuttu mu?** Evet. 0.1.2 ile 30 dakikalık normal kullanımda hiç uyarı gelmedi; beyaz listedeki süreçler için de uyarı yoktu. Test bir kez yapıldı.
 
 ## 6. Eksikler
 
-- 30 dakikalık yanlış alarm testi ve servisin önceliği kendiliğinden düşürme denemesi yapılmadı.
+- Servisin önceliği kendiliğinden düşürme denemesi yapılmadı. 30 dakikalık yanlış alarm testi yalnızca bir kez yapıldı.
 - Öneride istenen açık kaynak lisansı henüz eklenmedi. Pakette `debian/copyright` dosyası da yok.
 - Paketteki `pkb@example.invalid` geçici bir adrestir. Yerine ekibin ortak adresi yazılmalıdır.
 - Demo ve video henüz hazırlanmadı.

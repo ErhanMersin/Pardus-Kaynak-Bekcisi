@@ -8,7 +8,7 @@ Bu rapor, PKB'nin 1–2 Aralık 2026'da Pardus üzerinde yapılan testlerini öz
 
 ## 1. Özet
 
-CPU ve servis yükü sonuçları 0.1.2 paketiyle, diğerleri 0.1.1 ile alındı. 0.1.2, CPU uyarısını hızlandırmak için ölçüm aralığını 1 sn'ye indirir ve CPU sayacını eşiğin aşıldığı ölçüm aralığının başından başlatır.
+CPU, servis yükü ve yanlış alarm sonuçları 0.1.2 paketiyle, diğerleri 0.1.1 ile alındı. 0.1.2, CPU uyarısını hızlandırmak için ölçüm aralığını 1 sn'ye indirir ve CPU sayacını eşiğin aşıldığı ölçüm aralığının başından başlatır.
 
 | Ölçüt | Hedef | Ölçülen | Durum |
 |---|---|---|---|
@@ -19,13 +19,13 @@ CPU ve servis yükü sonuçları 0.1.2 paketiyle, diğerleri 0.1.1 ile alındı.
 | Beyaz listedeki süreç uyarı vermez | 0 uyarı | 0 uyarı (yalnızca `xfdesktop` adı denendi) | Bu denemede sağlandı |
 | Servisin boştaki CPU kullanımı | %1'in altında | ortalama %0,50 | Sağlandı |
 | Servisin bellek kullanımı | 30 MB'ın altında | en yüksek 17,1 MB | Sağlandı |
-| 30 dakikalık kullanımda yanlış alarm | en fazla 1 | ölçülmedi | **Yapılmadı, doğrulanmadı** |
+| 30 dakikalık kullanımda yanlış alarm | en fazla 1 | 30 dk'da 0 uyarı; beyaz listedeki süreçler için 0 uyarı | Sağlandı |
 | Öncelik etkisi, aynı oturum (ek işlev) | ölçülebilir iyileşme | ortanca %17 kısaldı, aralıklar çakışıyor | **Sağlanmadı** |
 | Öncelik etkisi, ayrı oturum (ek işlev) | ölçülebilir iyileşme | ortanca %31 kısaldı, aralıklar çakışmıyor | Sağlandı |
 
 **0.1.2 ile PKB, CPU uyarısını 10 denemenin hepsinde 17 sn'nin altında verdi:** uyarıdaki süre 15 veya 16 sn'ydi. Öneride gecikmenin hangi andan başlayacağı yazmıyor. Bu yüzden yükün başından geçen süre de verildi. Bu süre 10 denemenin 7'sinde 17 sn'nin altında kaldı (0.1.1'de 0/10). Aşan üç denemede sanal makinenin CPU süresi hesabındaki gecikme görülüyor (3. bölüm).
 
-Beyaz liste testi, listedeki bütün adların normal kullanımda uyarı vermediğini göstermez. Bu da yanlış alarm testinde ölçülecekti.
+Beyaz liste testi yalnızca `xfdesktop` adıyla yapıldı. 30 dakikalık yanlış alarm testinde gerçek masaüstü süreçleri çalışırken de hiçbir uyarı gelmedi (3. bölüm).
 
 0.1.0 koduyla yapılan ilk ölçümler 3. bölümdedir. Bunlardan birinde PKB sayacı 33 sn'ye çıktı ve hedef tutmadı.
 
@@ -128,6 +128,19 @@ Bilgisayar boştayken çalışan PKB servisi 5 dakika boyunca ölçüldü. CPU y
 
 0.1.2'de PKB saniyede bir ölçüm yaptığı için CPU kullanımı arttı, ama %1 sınırının altında kaldı.
 
+### Yanlış alarm (0.1.2)
+
+PKB 0.1.2 çalışırken Pardus sanal makinesi 30 dakika normal biçimde kullanıldı (2 Ara 15:44). stress-ng gibi yük programları çalıştırılmadı.
+
+| Kontrol | Hedef | Ölçülen | Durum |
+|---|---|---|---|
+| 30 dk normal kullanımda uyarı | en fazla 1 | 30,0 dk'da 0 uyarı | Sağlandı |
+| Beyaz listedeki süreçler için uyarı | 0 uyarı | 0 uyarı | Sağlandı |
+
+- Uyarı gelmediği için ham CSV dosyası oluşmadı; sonuç yalnızca JSON özetindedir.
+- Test, Erhan'ın Pardus sanal makinesinde yapıldı: Pardus 25, VirtualBox, 4 işlemci, 3921 MB RAM, Python 3.13.5. Çekirdek sürümü diğer testlerdekinden farklıdır: 6.12.111+deb13-amd64 (diğerlerinde 6.12.118). PKB ayarları diğer 0.1.2 testleriyle aynıydı.
+- Sonuç, o 30 dakikadaki kullanıma bağlıdır. Yoğun ama normal sayılabilecek işler (ör. derleme, video dönüştürme) bu testte denenmedi.
+
 ### Öncelik etkisi (ek işlev)
 
 Arka planda 4 stress-ng işçisi çalışırken sabit bir hesaplama işinin süresi ölçüldü. Her durum 5 kez denendi. Normal ve düşük öncelikli yükün sırası her turda değiştirildi.
@@ -197,7 +210,7 @@ Bu denemeler 0.1.1'den önceki kodla yapıldı.
 
 ## 5. Yapılmayan testler ve sınırlamalar
 
-- **30 dakikalık yanlış alarm testi yapılmadı.** Bu ölçütün sağlandığı söylenemez. Betik hazır: `python3 scripts/yanlis_alarm.py`.
+- 30 dakikalık yanlış alarm testi bir kez yapıldı (0 uyarı). Tekrarlanmadı ve yoğun normal işler (derleme gibi) bu testte yoktu.
 - **Servisin uyarıdan sonra önceliği kendiliğinden düşürmesi denenmedi.**
 - CPU gecikmesi yükün başından ölçüldüğünde 0.1.2'de 10 denemenin 7'sinde 17 sn'nin altında kaldı. Aşan üç denemede sanal makinenin zamanlama sorunu görüldü.
 - Bellek, beyaz liste ve öncelik testleri 0.1.2 ile tekrarlanmadı. 0.1.2 bellek kuralına yalnızca 0,1 sn'lik bir zamanlama payı ekler ve ölçüm aralığını 1 sn'ye indirir. Beyaz liste ve öncelik kodu değişmedi.
