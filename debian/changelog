@@ -1,3 +1,10 @@
+pkb (0.1.2) unstable; urgency=medium
+
+  * CPU uyarısı daha erken gelir: ölçüm aralığı 1 sn, sayaç ölçüm aralığının
+    başından başlar.
+
+ -- PKB Proje Ekibi <pkb@example.invalid>  Wed, 02 Dec 2026 10:00:00 +0300
+
 pkb (0.1.1) unstable; urgency=medium
 
   * Bellek uyarısında en çok bellek kullanan süreç de gösterilir.
