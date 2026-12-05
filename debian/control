@@ -1,7 +1,7 @@
 Source: pkb
 Section: utils
 Priority: optional
-Maintainer: PKB Proje Ekibi <pkb@example.invalid>
+Maintainer: Delfin Kütükcü <kutukcudelfin@gmail.com>
 Build-Depends: debhelper-compat (= 13), dh-sequence-python3, python3
 Standards-Version: 4.7.0
 Rules-Requires-Root: no

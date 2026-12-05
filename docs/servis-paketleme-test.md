@@ -145,7 +145,6 @@ Bu testler şunları kontrol eder:
 
 - Servisin önceliği kendiliğinden düşürme denemesi yapılmadı. 30 dakikalık yanlış alarm testi yalnızca bir kez yapıldı.
 - Öneride istenen açık kaynak lisansı henüz eklenmedi. Pakette `debian/copyright` dosyası da yok.
-- Paketteki `pkb@example.invalid` geçici bir adrestir. Yerine ekibin ortak adresi yazılmalıdır.
 - Demo ve video henüz hazırlanmadı.
 
 Lisans veya adres değişikliği paketi etkilerse paket yeniden derlenmeli ve kurulumu tekrar denenmelidir.
