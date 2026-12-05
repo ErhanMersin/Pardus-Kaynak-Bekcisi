@@ -39,7 +39,7 @@ Beyaz liste testi yalnızca `xfdesktop` adıyla yapıldı. 30 dakikalık yanlı�
 | Yazılım | Python 3.13.5, stress-ng 0.19.02 |
 | PKB ayarları | ölçüm aralığı 0.1.1'de 2 sn, 0.1.2'de 1 sn; CPU %90 / 15 sn; bellek 400 MB / 15 sn; aynı uyarı için bekleme 60 sn; öncelik düşürme kapalı |
 
-Sonuçlar tek bir sanal makinede alındı. Fiziksel bir Pardus bilgisayarında test yapılmadı.
+30 dakikalık yanlış alarm testi dışındaki bütün sonuçlar bu sanal makinede alındı. Yanlış alarm testini Delfin kendi Pardus sanal makinesinde yaptı (3. bölüm). Fiziksel bir Pardus bilgisayarında test yapılmadı.
 
 **Sanal makinenin zamanlaması:** Hyper-V etkin olduğu için VirtualBox yavaş "Snail" modunda çalıştı. VirtualBox günlüğünde iki ölçüm grubu sırasında da zamanlama uyarıları vardı. Bu uyarılar zamana bağlı ölçümleri etkilemiş olabilir. VirtualBox günlükleri repoda yok. Raporda kullanılan kayıtlar 3. bölümde ve sonuçların notlarında özetlendi.
 
@@ -130,7 +130,7 @@ Bilgisayar boştayken çalışan PKB servisi 5 dakika boyunca ölçüldü. CPU y
 
 ### Yanlış alarm (0.1.2)
 
-PKB 0.1.2 çalışırken Pardus sanal makinesi 30 dakika normal biçimde kullanıldı (2 Ara 15:44). stress-ng gibi yük programları çalıştırılmadı.
+PKB 0.1.2 çalışırken Delfin'in Pardus sanal makinesi 30 dakika normal biçimde kullanıldı (2 Ara 15:44). stress-ng gibi yük programları çalıştırılmadı.
 
 | Kontrol | Hedef | Ölçülen | Durum |
 |---|---|---|---|
@@ -138,7 +138,7 @@ PKB 0.1.2 çalışırken Pardus sanal makinesi 30 dakika normal biçimde kullan�
 | Beyaz listedeki süreçler için uyarı | 0 uyarı | 0 uyarı | Sağlandı |
 
 - Uyarı gelmediği için ham CSV dosyası oluşmadı; sonuç yalnızca JSON özetindedir.
-- Test, Erhan'ın Pardus sanal makinesinde yapıldı: Pardus 25, VirtualBox, 4 işlemci, 3921 MB RAM, Python 3.13.5. Çekirdek sürümü diğer testlerdekinden farklıdır: 6.12.111+deb13-amd64 (diğerlerinde 6.12.118). PKB ayarları diğer 0.1.2 testleriyle aynıydı.
+- Bu testi Delfin kendi Pardus sanal makinesinde yaptı: Pardus 25, VirtualBox, 4 işlemci, 3921 MB RAM, Python 3.13.5, çekirdek 6.12.111+deb13-amd64. Diğer bütün testler Erhan'ın sanal makinesinde (çekirdek 6.12.118) yapıldı. PKB ayarları diğer 0.1.2 testleriyle aynıydı.
 - Sonuç, o 30 dakikadaki kullanıma bağlıdır. Yoğun ama normal sayılabilecek işler (ör. derleme, video dönüştürme) bu testte denenmedi.
 
 ### Öncelik etkisi (ek işlev)
